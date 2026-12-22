@@ -127,7 +127,7 @@
         }
       ],
       "icon": "build/icon.ico",
-      "artifactName": "RIKA-${version}-安装包.${ext}"
+      "artifactName": "RIKA-${version}.exe"
     },
     "nsis": {
       "oneClick": false,
@@ -142,7 +142,6 @@
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
       "installerHeaderIcon": "build/icon.ico"
-    },
-    "artifactName": "RIKA-${version}.exe"
+    }
   }
 }
