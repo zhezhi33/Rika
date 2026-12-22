@@ -1,0 +1,46 @@
+# 依赖
+node_modules/
+build-amll/node_modules/
+
+# 打包产物
+dist/
+build-amll/dist/
+/build/room-tunnel/
+
+# 登录凭据（绝对不要提交）
+.session.json
+.qq-session-secret
+installer-shell/bin/
+installer-shell/obj/
+installer-shell/out/
+installer-shell/payload*.zip
+installer-shell/payload.sha256
+.auth-state/
+*.session
+.yehang-data/
+
+# 日志与临时文件
+*.log
+npm-debug.log*
+_chk.out.txt
+
+# 系统/编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 工作区临时文件（截图、冒烟测试脚本）
+.agents/
+
+# Local data and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.key
+*.sqlite*
+*.db
+RIKA Music/
+cache/

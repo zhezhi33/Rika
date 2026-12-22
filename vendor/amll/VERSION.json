@@ -1,0 +1,11 @@
+{
+  "name": "@applemusic-like-lyrics/core",
+  "version": "0.6.0",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "url": "https://github.com/amll-dev/applemusic-like-lyrics.git",
+    "directory": "packages/core",
+    "type": "git"
+  },
+  "homepage": null
+}

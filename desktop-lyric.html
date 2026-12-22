@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>RIKA · 桌面歌词</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: transparent !important;
+    user-select: none;
+    font-family: "Inter", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  }
+  .dl-wrap {
+    position: relative;
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 28px 22px 12px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: transparent;
+    transition: background 180ms ease, border-color 180ms ease;
+    -webkit-app-region: drag;
+  }
+  .dl-wrap:is(.is-hovered, :hover, :has(:focus-visible:not([data-rika-pointer-focus]))):not(.is-locked) {
+    background: rgba(12, 14, 19, 0.72);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+  .dl-wrap.is-locked {
+    background: transparent;
+    border-color: transparent;
+    -webkit-app-region: no-drag;
+  }
+  .dl-bar {
+    position: fixed; top: 6px; right: 10px; z-index: 10;
+    display: flex; align-items: center; gap: 6px;
+    -webkit-app-region: no-drag;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 140ms ease;
+  }
+  .dl-wrap:is(.is-hovered, :hover, :has(:focus-visible:not([data-rika-pointer-focus]))):not(.is-locked) .dl-bar {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .dl-wrap.is-locked .dl-bar { opacity: 0.42; pointer-events: auto; }
+  .dl-wrap.is-locked .dl-bar:is(:hover, :focus-within) { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .dl-wrap, .dl-bar, .dl-tool-btn { transition-duration: 0ms !important; }
+  }
+  .dl-tool-btn {
+    width: 26px; height: 26px; padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    border-radius: 50%;
+    background: rgba(9, 10, 14, 0.8);
+    color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .dl-wrap.is-locked #dlCloseBtn { display: none !important; }
+  .dl-tool-btn[data-rika-pointer-focus]:focus-visible { outline: none; }
+  .dl-tool-btn:hover { background: rgba(0, 0, 0, 0.85); border-color: rgba(255, 255, 255, 0.45); }
+
+  .dl-stage {
+    flex: 1; min-height: 0;
+    display: flex; flex-direction: column; justify-content: safe center; gap: 6px;
+    width: 100%; overflow: hidden;
+  }
+  .dl-main-box {
+    position: relative; flex: none; width: 100%;
+    padding: 5px 7px; /* room for large glyphs, italic overhang, and stroke */
+  }
+  .dl-line {
+    line-height: 1.42;
+    white-space: pre;
+    font-size: var(--dl-fit-size, 23px);
+  }
+  .dl-main-base {
+    display: block;
+    color: var(--dl-unplayed, #ffffff);
+  }
+  .dl-main-fill {
+    position: absolute; inset: 5px 7px; display: none;
+    color: var(--dl-played, #fcbfbf);
+    pointer-events: none;
+  }
+  .dl-sub {
+    color: var(--dl-unplayed, #ffffff);
+    flex: none; width: 100%;
+    padding: 2px 7px;
+  }
+</style>
+</head>
+<body>
+  <div class="dl-wrap" id="dlWrap">
+    <div class="dl-bar" id="dlBar">
+      <button class="dl-tool-btn" id="dlLockBtn" type="button" title="锁定桌面歌词" aria-label="锁定">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </button>
+      <button class="dl-tool-btn" id="dlCloseBtn" type="button" title="关闭桌面歌词" aria-label="关闭">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="dl-stage" id="dlStage">
+      <div class="dl-main-box" id="dlMainBox">
+        <span class="dl-line dl-main-base" id="dlMainBase">等待播放音乐…</span>
+        <span class="dl-line dl-main-fill" id="dlMainFill" aria-hidden="true">等待播放音乐…</span>
+      </div>
+      <div class="dl-line dl-sub" id="dlSub" hidden></div>
+    </div>
+  </div>
+<script src="vendor/desktop-lyric-fit.js"></script>
+<script>
+(() => {
+  const wrap = document.getElementById('dlWrap')
+  const bar = document.getElementById('dlBar')
+  const stage = document.getElementById('dlStage')
+  const mainBox = document.getElementById('dlMainBox')
+  const base = document.getElementById('dlMainBase')
+  const fill = document.getElementById('dlMainFill')
+  const sub = document.getElementById('dlSub')
+  const lockBtn = document.getElementById('dlLockBtn')
+  const closeBtn = document.getElementById('dlCloseBtn')
+  const ch = ('BroadcastChannel' in window) ? new BroadcastChannel('rika-desktop-lyric') : null
+  const api = window.rikaLyricWin || null
+
+  const layout = window.RikaDesktopLyricFit
+  layout.installInk(document)
+  let locked = false, showTranslation = true, size = 23
+  if (api && api.onHover) api.onHover((inside) => wrap.classList.toggle('is-hovered', !!inside))
+
+  const SVG_LOCKED = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.4-2"/></svg>'
+  const SVG_UNLOCKED = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+
+  function applyCfg(cfg) {
+    if (!cfg) return
+    locked = !!cfg.locked
+    wrap.classList.toggle('is-locked', locked)
+    lockBtn.innerHTML = locked ? SVG_LOCKED : SVG_UNLOCKED
+    lockBtn.title = locked ? '解锁桌面歌词' : '锁定桌面歌词'
+    lockBtn.setAttribute('aria-label', locked ? '解锁' : '锁定')
+    lockBtn.setAttribute('aria-pressed', String(locked))
+    if (api && api.setIgnoreMouse) api.setIgnoreMouse(locked)
+
+    const hex = (value, fallback) => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback
+    wrap.style.setProperty('--dl-played', hex(cfg.playedColor, '#fcbfbf'))
+    wrap.style.setProperty('--dl-unplayed', hex(cfg.unplayedColor, '#ffffff'))
+    layout.inkStroke(stage, cfg.stroke)
+    size = layout.size(cfg.fontSize)
+    stage.style.opacity = String(layout.opacity(cfg.opacity) / 100)
+    for (const el of [base,fill,sub]) {
+      el.style.fontFamily = cfg.fontFamily || 'system-ui, "Microsoft YaHei", sans-serif'
+      el.style.fontWeight = cfg.bold ? '700' : '400'
+      el.style.textAlign = cfg.align || 'left'
+    }
+    showTranslation = cfg.lines === 'double'
+    sub.hidden = !showTranslation || !sub.textContent
+  }
+
+  // 锁定穿透时，鼠标滑到工具栏上临时恢复可点击
+  bar.addEventListener('pointerenter', () => {
+    if (locked && api && api.setIgnoreMouse) api.setIgnoreMouse(false)
+  })
+  bar.addEventListener('pointerleave', () => {
+    if (locked && api && api.setIgnoreMouse) api.setIgnoreMouse(true)
+  })
+  lockBtn.addEventListener('click', () => {
+    locked = !locked
+    wrap.classList.toggle('is-locked', locked)
+    lockBtn.innerHTML = locked ? SVG_LOCKED : SVG_UNLOCKED
+    lockBtn.title = locked ? '解锁桌面歌词' : '锁定桌面歌词'
+    lockBtn.setAttribute('aria-label', locked ? '解锁' : '锁定')
+    lockBtn.setAttribute('aria-pressed', String(locked))
+    if (api && api.setIgnoreMouse) api.setIgnoreMouse(locked)
+    if (ch) ch.postMessage({ type: 'set-locked', locked })
+  })
+  closeBtn.addEventListener('click', () => {
+    if (locked) return
+    if (api && api.close) api.close()
+    else window.close()
+  })
+
+  let requestedHeight = 0, preferredWidth = 680, lastWidth = 0
+  function fitLyrics(force = false) {
+    const result = layout.fit(stage, base, sub, size, force)
+    if (!result || !api?.resize) return
+    const wants = Math.min(1080, Math.ceil((result.desired + 68) / 80) * 80)
+    const wider = wants > preferredWidth
+    if (wider) preferredWidth = wants
+    const frame = getComputedStyle(wrap)
+    const frameY = ['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth']
+      .reduce((n,key) => n + (parseFloat(frame[key]) || 0), 0)
+    const gap = sub.hidden ? 0 : (parseFloat(getComputedStyle(stage).rowGap) || 0)
+    const rows = mainBox.getBoundingClientRect().height + (sub.hidden ? 0 : sub.getBoundingClientRect().height)
+    const height = Math.max(96, Math.ceil(frameY + gap + rows) + 2)
+    if (wider || height !== requestedHeight) {
+      requestedHeight = height
+      api.resize(preferredWidth, height)
+    }
+  }
+  if (typeof ResizeObserver === 'function') {
+    // Resize native height on text changes; only recompute fitting when the
+    // actual available width changes, never on word-progress paints.
+    new ResizeObserver(() => {
+      if(lastWidth===stage.clientWidth) return
+      lastWidth=stage.clientWidth
+      fitLyrics()
+    }).observe(stage)
+  }
+  document.fonts?.addEventListener('loadingdone', () => fitLyrics(true))
+
+  if (ch) {
+    ch.addEventListener('message', (e) => {
+      const d = e.data || {}
+      if (d.type === 'state') {
+        if (d.cfg) applyCfg(d.cfg)
+        let layoutChanged = !!d.cfg
+        if (typeof d.text === 'string' || Array.isArray(d.words)) {
+          layoutChanged = layout.paintMain(base, fill, d.text, d.words, d.pct !== '0%') || layoutChanged
+        }
+        if (typeof d.sub === 'string' && sub.textContent !== layout.line(d.sub)) {
+          sub.textContent = layout.line(d.sub)
+          layoutChanged = true
+        }
+        sub.hidden = !showTranslation || !sub.textContent
+        if (layoutChanged) fitLyrics(!!d.cfg)
+      }
+    })
+    ch.postMessage({ type: 'hello' })
+  }
+})()
+</script>
+</body>
+</html>

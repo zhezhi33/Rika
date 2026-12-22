@@ -1,0 +1,148 @@
+{
+  "name": "rika-player",
+  "version": "2.0.2",
+  "description": "RIKA",
+  "author": "RIKA",
+  "license": "AGPL-3.0-only",
+  "homepage": "https://github.com/zhezhi33/Rika#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhezhi33/Rika.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zhezhi33/Rika/issues"
+  },
+  "keywords": [
+    "music",
+    "player",
+    "netease",
+    "qqmusic",
+    "electron",
+    "lyrics",
+    "rika",
+    "rika-player"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "rika-player": "bin/rika-player.js"
+  },
+  "files": [
+    "bin/",
+    "electron/",
+    "steam-presence.js",
+    "desktop-lyric.html",
+    "brand/rika-brand/",
+    "server.js",
+    "cloud.html",
+    "mini.html",
+    "app.css",
+    "tokens.css",
+    "vendor/",
+    "README.md",
+    "THIRD-PARTY-LICENSES.txt",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "node server.js",
+    "app": "electron .",
+    "check": "node _chk.js",
+    "test": "npm run check && electron tools/smoke.cjs && electron tools/origin-test.cjs",
+    "test:package": "npm pack --offline --ignore-scripts --pack-destination dist && node tools/check-npm.cjs",
+    "dist": "npm run dist:dir && node tools/release.cjs",
+    "build:icons": "electron tools/build-icons.cjs",
+    "build:room-tunnel": "node tools/prepare-room-tunnel.cjs",
+    "dist:dir": "node tools/sync-version.cjs && npm run build:icons && npm run build:room-tunnel && electron-builder --win dir",
+    "prepack": "node tools/sync-version.cjs"
+  },
+  "dependencies": {
+    "@neteasecloudmusicapienhanced/api": "^4.41.1",
+    "@yakult-green-tea/qq-music-api": "^3.3.6",
+    "qrcode": "^1.5.4",
+    "steam-session": "^1.9.4",
+    "steam-user": "^5.3.0",
+    "ws": "^7.5.13"
+  },
+  "devDependencies": {
+    "@electron/asar": "^3.4.1",
+    "7zip-bin": "^5.2.0",
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.rika.player",
+    "productName": "RIKA",
+    "copyright": "RIKA",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "server.js",
+      "steam-presence.js",
+      "cloud.html",
+      "mini.html",
+      "desktop-lyric.html",
+      "app.css",
+      "tokens.css",
+      "package.json",
+      "THIRD-PARTY-LICENSES.txt",
+      "vendor/**/*",
+      "!vendor/liquid-glass/src/**",
+      "!vendor/liquid-glass/bridge.tsx",
+      "brand/rika-brand/**/*",
+      "!**/*.md",
+      "!dist/**",
+      "!build/**"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "extraResources": [
+        {
+          "from": "build/room-tunnel",
+          "to": "room-tunnel",
+          "filter": [
+            "cloudflared.exe",
+            "LICENSE.txt",
+            "NOTICE.txt",
+            "manifest.json"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "RIKA-${version}-安装包.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "RIKA",
+      "uninstallDisplayName": "RIKA",
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico"
+    },
+    "artifactName": "RIKA-${version}.exe"
+  }
+}

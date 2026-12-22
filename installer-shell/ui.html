@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{SETUP_LABEL}}</title>
+<style>
+  :root {
+    --bg-page: #eaecf2;
+    --bg-win: #ffffff;
+    --bg-side: #f5f5f9;
+    --bg-bar: #f3f3f7;
+    --line: #e5e6ee;
+    --line-soft: #ededf3;
+    --text: #18181f;
+    --muted: #6c6e7a;
+    --faint: #989aa8;
+    --accent: #6344e6;
+    --accent-hover: #5435d6;
+    --accent-soft: #ebe6fc;
+    --accent-text: #5b3cd9;
+    --radius-win: 9px;
+    --caption-size: 36px;
+    --caption-height: 30px;
+    --danger: #b61230;
+    --danger-hover: #940f28;
+    --radius-card: 12px;
+    --radius-btn: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: "MiSans", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 20% 20%, #eef0f9 0%, #dfe3ee 100%);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    user-select: none;
+  }
+
+  /* 顶部预览状态切换条（仅网页预览用，方便同时体验首次安装与升级安装） */
+  .preview-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .preview-bar button {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--text);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 150ms ease;
+  }
+  .preview-bar button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* 安装程序主窗口 */
+  .win {
+    width: 860px;
+    height: 560px;
+    background: var(--bg-win);
+    border-radius: var(--radius-win);
+    border: 1px solid rgba(20, 20, 35, 0.10);
+    box-shadow: 0 24px 70px rgba(24, 24, 48, 0.16), 0 4px 16px rgba(24, 24, 48, 0.06);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* 标题栏 */
+  .titlebar {
+    height: 38px;
+    background: var(--bg-bar);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px 0 16px;
+    flex: 0 0 auto;
+  }
+  .tb-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+  }
+  .tb-brand { font-weight: 700; letter-spacing: 0.04em; color: var(--text); }
+  .tb-sub { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tb-btns { display: flex; align-items: center; gap: 4px; }
+  .tb-btn {
+    width: var(--caption-size); height: var(--caption-height);
+    border: 0; background: transparent; color: var(--muted);
+    border-radius: 6px; cursor: pointer;
+    display: grid; place-items: center;
+    transition: background 140ms ease, color 140ms ease;
+  }
+  .tb-btn:hover { background: rgba(0, 0, 0, 0.06); color: var(--text); }
+  .tb-btn--close:hover:not(:disabled) { background: #c5182f; color: #fff; }
+  .tb-btn:disabled { opacity:.45; cursor:not-allowed; }
+  .tb-btn svg { width:14px; height:14px; pointer-events:none; }
+  .cap-restore, [data-maximized] .cap-max { display:none; }
+  [data-maximized] .cap-restore { display:block; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* 主体两栏 */
+  .body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+  }
+
+  /* 左侧步骤栏 */
+  .side {
+    width: 210px;
+    background: var(--bg-side);
+    border-right: 1px solid var(--line);
+    padding: 26px 14px 18px;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+  }
+  .side-brand {
+    padding: 0 6px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+  }
+  .side-brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    object-fit: cover;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    flex: 0 0 auto;
+  }
+  .side-brand-sig {
+    height: 32px;
+    width: auto;
+    display: block;
+    color: var(--text);
+  }
+  .status-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-weight: 600;
+    margin: 0 4px;
+  }
+  .side-badge {
+    margin: 10px 8px 22px;
+    align-self: flex-start;
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .steps {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .step-item {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    color: var(--muted);
+    transition: background 180ms ease, color 180ms ease;
+  }
+  .step-item.is-active {
+    background: var(--accent-soft);
+    color: var(--text);
+    font-weight: 600;
+  }
+  .step-item.is-active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--accent);
+  }
+  .step-item.is-active .step-ico { color: var(--accent); }
+  .step-ico { width: 16px; height: 16px; flex: 0 0 auto; color: var(--muted); display: grid; place-items: center; }
+  .step-check {
+    margin-left: auto;
+    color: var(--accent);
+    opacity: 0;
+    transition: opacity 180ms ease;
+  }
+  .step-item.is-done {
+    cursor: pointer;
+  }
+  .step-item.is-done:hover {
+    background: rgba(99, 68, 230, 0.08);
+    color: var(--text);
+  }
+  .step-item.is-done .step-check { opacity: 1; }
+  .side-foot {
+    flex: none;
+    padding: 4px 8px 0;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--faint);
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 右侧内容区 */
+  .main {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    padding: 28px 32px 20px;
+    background: var(--bg-win);
+  }
+  .main-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .main-title {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .main-sub {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .step-counter {
+    flex: none;
+    margin-left: 12px;
+    font-size: 12px;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+    padding-top: 4px;
+  }
+
+  .panel-stack {
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+    background: var(--bg-win);
+  }
+  .panel {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #c2bbd8 transparent;
+    background: var(--bg-win);
+  }
+  .panel[hidden] { display: none; }
+  .panel > .card { flex: none; }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    padding: 18px 20px;
+  }
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: var(--text);
+  }
+  .pref-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+  }
+  .pref-row + .pref-row {
+    border-top: 1px solid var(--line-soft);
+    margin-top: 4px;
+    padding-top: 14px;
+  }
+  .lang-pill {
+    padding: 5px 14px;
+    border-radius: 7px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .radio-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .radio-dot {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 5px solid var(--accent);
+    background: #fff;
+    flex: 0 0 auto;
+  }
+
+  /* 协议滚动区 */
+  .eula-box {
+    flex: 1 0 88px;
+    min-height: 88px;
+    overflow-y: auto;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: #fafafc;
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: #363844;
+    user-select: text;
+  }
+  .eula-box h4 {
+    font-size: 13px;
+    color: var(--text);
+    margin: 12px 0 4px;
+  }
+  .eula-box h4:first-child { margin-top: 0; }
+  .eula-agree {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin-top: 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .eula-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  /* Keep the installer controls native for input, keyboard and accessibility. */
+  input[type="checkbox"] {
+    appearance: none;
+    flex: 0 0 auto;
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    vertical-align: -3px;
+    border: 1px solid #b9bbcc;
+    border-radius: 5px;
+    background: linear-gradient(#fff, #f3f2f9);
+    cursor: pointer;
+  }
+  label:hover > input[type="checkbox"]:enabled:not(:checked) { border-color: var(--accent); }
+  input[type="checkbox"]:checked {
+    border-color: var(--accent);
+    background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.25 8.1 6.8 10.65 11.75 5.55' fill='none' stroke='white' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 15px no-repeat;
+  }
+  input[type="checkbox"]:focus-visible {
+    outline: 2px solid #7c65e6;
+    outline-offset: 2px;
+  }
+  input[type="checkbox"]:disabled { cursor: not-allowed; }
+  @media (forced-colors: active) {
+    input[type="checkbox"], input[type="checkbox"]:checked { appearance: auto; background: revert; border: revert; }
+    input[type="checkbox"]:focus-visible { outline-color: Highlight; }
+  }
+  .eula-check.is-locked { opacity: 0.5; cursor: not-allowed; }
+  .eula-timer { font-size: 12px; color: var(--accent-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* 安装目录输入 */
+  .dir-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .dir-input {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-btn);
+    font: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: #fafafc;
+    outline: none;
+    transition: border-color 150ms ease, background 150ms ease;
+  }
+  .dir-input:focus {
+    border-color: var(--accent);
+    background: #fff;
+  }
+  .directory-card { padding-block: 16px; }
+  .directory-card .card-title { margin-bottom: 10px; }
+  .directory-card .details-note { margin-top: 10px; }
+  .dir-opts {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line-soft);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .dir-opts label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .dir-opts input { accent-color: var(--accent); width: 15px; height: 15px; }
+
+  /* 确认信息表 */
+  .kv-list {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    row-gap: 14px;
+    column-gap: 12px;
+    font-size: 13px;
+  }
+  .kv-k { color: var(--muted); }
+  .kv-v { color: var(--text); font-weight: 500; word-break: break-all; }
+
+  /* 执行进度条 */
+  .prog-text {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+  .prog-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width 260ms ease;
+  }
+  .prog-log {
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 底部提示与按钮 */
+  .main-actions {
+    margin-top: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line-soft);
+    background: var(--bg-win);
+  }
+  .main-foot-hint {
+    margin-bottom: 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .main-foot-hint:empty { display: none; }
+  .main-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 10px;
+  }
+  .main-foot:has(button[hidden]):not(:has(button:not([hidden]))) { display: none; }
+  .foot-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+  .btn {
+    height: 36px;
+    padding: 0 20px;
+    border-radius: var(--radius-btn);
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 140ms ease, border-color 140ms ease, opacity 140ms ease;
+  }
+  .btn:hover:not(:disabled) { background: #f6f6fa; border-color: #d4d6e2; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    min-width: 96px;
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+  /* Native WebView2 Shell Overrides */
+  html, body { display: block; width: 100%; height: 100%; background: var(--bg-win); overflow: hidden; }
+  .preview-bar { display: none !important; }
+  .win { width: 100%; height: 100%; border-radius: var(--radius-win); box-shadow: none; border: 1px solid rgba(20, 20, 35, 0.12); }
+  [data-maximized] .win { border-radius: 0; }
+  [hidden] { display:none !important; }
+  .maintenance-details { padding:0 0 15px; margin-bottom:15px; border-bottom:1px solid var(--line-soft); row-gap:10px; }
+  .details-note { color:var(--muted); font-size:12.5px; line-height:1.55; margin-top:13px; }
+  .maintenance-choices { border:0; min-width:0; }
+  .maintenance-choices legend { font-weight:650; margin-bottom:8px; font-size:13.5px; }
+  .maintenance-choice { display:flex; align-items:center; gap:10px; min-height:34px; font-size:13px; padding:3px 0; }
+  .maintenance-choice:has(input:disabled) { opacity:.6; }
+  .maintenance-choice input { accent-color:var(--accent); }
+  .maintenance-choice .description { color:var(--muted); margin-left:8px; font-size:12px; }
+  .remove-consent { display:flex; align-items:center; gap:9px; margin-top:16px; padding-top:14px; border-top:1px solid var(--line-soft); font-size:13px; }
+  .remove-data-choice { display:flex; align-items:flex-start; gap:9px; margin-top:8px; cursor:pointer; font-size:13px; line-height:1.55; }
+  .remove-data-choice input { margin-top:2px; }
+  .remove-data-choice .description { display:block; color:var(--muted); font-size:12px; }
+  #removeDataOption { margin-left:24px; }
+  #removeDataWarning { color:var(--danger); }
+  .operation-error { color:var(--danger); margin-top:13px; line-height:1.5; max-height:105px; overflow:auto; overflow-wrap:anywhere; font-size:13px; }
+  .btn-danger { background:var(--danger); border-color:var(--danger); }
+  .btn-danger:hover:not(:disabled) { background:var(--danger-hover); border-color:var(--danger-hover); }
+  .done-copy { margin-bottom:12px; line-height:1.55; font-size:13px; }
+  .path-summary { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+  .path-summary span { min-width:0; overflow-wrap:anywhere; }
+  .path-edit { height:30px; padding:0 12px; font-size:12px; white-space:nowrap; }
+  .uninstall-help { margin-top:16px; padding-top:12px; border-top:1px solid var(--line-soft); font-size:13px; }
+  .uninstall-help summary { width:fit-content; color:var(--accent-text); font-weight:600; cursor:pointer; }
+  .uninstall-help p { line-height:1.6; margin-top:8px; color:var(--muted); }
+  .exit-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(360px, calc(100% - 24px));
+    max-width: none;
+    max-height: calc(100% - 24px);
+    overflow: auto;
+    padding: clamp(12px, 3vw, 24px);
+    border: 0;
+    border-radius: var(--radius-card);
+    background: var(--bg-win);
+    color: var(--text);
+    box-shadow: 0 18px 48px rgba(24, 24, 48, .20);
+  }
+  .exit-dialog::backdrop { background: rgba(20, 18, 35, .26); }
+  .exit-dialog h2 { margin-bottom: 16px; font-size: 16px; line-height: 1.5; }
+  .exit-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  @media (max-width:620px) {
+    .side { width:172px; padding-inline:10px; }
+    .main { padding-inline:24px; }
+    .kv-list { grid-template-columns:84px minmax(0,1fr); column-gap:10px; }
+  }
+  @media (max-width:500px) {
+    .side { display:none; }
+    .main { padding-inline:16px; }
+  }
+  @media (max-width:360px) {
+    .dir-row { flex-wrap:wrap; }
+    .dir-input { flex-basis:100%; }
+    .main-foot .btn { padding-inline:12px; }
+    .main-foot .btn-primary { min-width:80px; }
+    .tb-left { min-width:0; }
+    .tb-sub { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .tb-btns { flex:none; }
+  }
+  @media (max-height:450px) {
+    .side { padding-block:16px 12px; }
+    .side-brand { margin-bottom:10px; }
+    .side-badge { margin-block:6px 12px; }
+    .step-item { height:32px; }
+    .main { padding-block:18px 14px; }
+    .main-head { margin-bottom:12px; }
+    .main-actions { margin-top:8px; padding-top:10px; }
+  }
+  @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:0s !important; transition-duration:0s !important; } }
+  .titlebar { cursor: default; }
+
+</style>
+</head>
+<body>
+  <div class="preview-bar">
+    <span>网页预览模式：</span>
+    <button type="button" id="modeFresh" class="active">首次安装</button>
+    <button type="button" id="modeUpgrade">升级安装（检测到旧版）</button>
+  </div>
+
+  <div class="win" role="dialog" aria-label="RIKA 安装程序">
+    <div class="titlebar">
+      <div class="tb-left">
+        <span class="tb-brand">RIKA</span>
+        <span class="tb-sub">{{SETUP_LABEL}}</span>
+      </div>
+      <div class="tb-btns">
+        <button class="tb-btn" id="capMin" type="button" title="最小化" aria-label="最小化"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10" fill="none" stroke="currentColor" stroke-width="1.25"/></svg></button>
+        <button class="tb-btn" id="capMax" type="button" title="最大化" aria-label="最大化"><svg class="cap-max" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 2.5h9v9h-9z" fill="none" stroke="currentColor" stroke-width="1.25"/></svg><svg class="cap-restore" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 4.5h7v7h-7z M4.5 4.5v-2h7v7h-2" fill="none" stroke="currentColor" stroke-width="1.25"/></svg></button>
+        <button class="tb-btn tb-btn--close" id="capClose" type="button" title="关闭" aria-label="关闭"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="m3 3 8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-width="1.25"/></svg></button>
+      </div>
+    </div>
+
+    <div class="body">
+      <aside class="side">
+        <div class="side-brand">
+          <img class="side-brand-icon" src="build/icon.png" alt="RIKA" onerror="this.style.display='none'">
+          <svg class="side-brand-sig" viewBox="0 0 873 345" fill="none" aria-label="RIKA">
+            <g stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 227.0 79.0 C 211.1 99.5, 193.7 118.7, 179.4 140.5 C 164.7 162.9, 150.9 188.4, 140.0 211.6 C 130.4 232.2, 122.8 254.9, 117.8 271.8 C 115.4 279.9, 116.3 283.5, 117.8 286.6 C 118.8 288.8, 122.1 292.1, 125.2 287.7 C 133.8 275.7, 142.5 260.6, 152.8 237.5 C 168.6 201.9, 187.9 146.0, 203.5 111.7 C 211.7 93.8, 217.2 91.2, 224.0 81.0"/>
+              <path d="M 52.0 198.0 C 47.3 194.3, 41.6 191.0, 37.9 187.0 C 34.7 183.6, 32.2 180.9, 31.5 175.7 C 30.7 168.3, 30.0 158.1, 33.4 149.2 C 37.5 138.8, 44.8 127.9, 54.0 117.8 C 65.0 105.8, 79.4 93.1, 94.0 82.8 C 109.0 72.3, 125.9 63.2, 142.7 55.5 C 159.5 47.8, 177.4 41.3, 194.9 36.6 C 211.9 32.1, 229.3 28.9, 246.2 27.8 C 262.6 26.8, 280.2 26.8, 294.6 30.1 C 307.2 33.0, 319.1 39.4, 327.2 46.6 C 334.1 52.7, 338.1 61.9, 339.5 70.3 C 341.0 78.7, 339.6 88.3, 335.7 97.1 C 331.1 107.4, 324.1 118.0, 314.0 127.7 C 301.7 139.6, 285.4 152.1, 268.5 161.8 C 250.5 172.2, 229.0 181.5, 209.4 188.0 C 191.3 193.9, 170.6 197.0, 155.4 198.8 C 146.8 199.8, 143.0 197.9, 138.2 196.3 C 134.6 195.1, 131.5 192.9, 130.2 190.5 C 129.1 188.5, 129.2 184.9, 131.2 183.2 C 134.1 180.7, 138.7 177.4, 144.9 178.0 C 154.6 178.9, 168.8 182.8, 179.1 187.5 C 188.7 192.0, 192.4 195.1, 204.7 205.7 C 227.5 225.1, 258.9 258.1, 284.5 277.5 C 304.5 292.7, 324.4 301.9, 341.3 309.5 C 352.4 314.5, 359.4 314.8, 368.7 315.6 C 378.0 316.4, 388.3 315.8, 397.1 314.4 C 405.1 313.1, 412.0 311.1, 419.3 307.6 C 427.3 303.7, 435.0 297.3, 442.9 292.1"/>
+              <path d="M 339.0 178.0 C 334.5 189.3, 328.1 202.2, 325.6 212.0 C 324.2 217.6, 325.4 220.7, 327.0 224.0 C 328.6 227.1, 330.8 230.7, 335.2 231.2 C 341.9 231.9, 351.2 231.5, 360.4 227.5 C 372.8 222.0, 386.8 213.3, 399.8 202.5 C 415.0 189.9, 431.5 172.6, 445.0 157.4 C 457.2 143.7, 467.8 129.6, 476.8 115.7 C 484.8 103.4, 491.5 89.4, 496.0 78.9 C 498.5 73.2, 498.3 70.4, 497.9 67.1 C 497.5 64.6, 495.6 61.6, 493.5 61.4 C 491.1 61.0, 487.5 62.8, 484.5 65.3 C 480.3 68.6, 477.1 71.3, 472.1 78.8 C 463.4 91.9, 452.7 108.8, 443.5 126.9 C 432.7 148.2, 420.8 175.0, 412.0 196.9 C 404.7 215.2, 400.7 230.6, 395.0 247.5 C 399.3 239.4, 402.1 231.7, 408.0 223.4 C 415.2 213.1, 425.3 200.5, 434.5 191.8 C 442.3 184.3, 452.2 178.0, 459.0 174.9 C 462.2 173.5, 464.2 176.4, 464.5 178.3 C 464.8 180.5, 464.2 183.9, 460.9 187.1 C 455.1 192.8, 443.0 199.3, 437.1 204.9 C 433.7 208.1, 432.4 210.4, 432.8 213.6 C 433.3 217.6, 436.1 223.6, 439.7 226.7 C 443.6 229.8, 449.6 232.3, 455.3 232.2 C 461.9 232.1, 467.6 231.6, 476.7 226.0 C 492.4 216.4, 514.7 196.8, 529.7 186.4 C 536.5 181.7, 537.3 181.8, 542.1 180.7 C 547.4 179.3, 554.0 179.6, 559.9 179.0 C 558.6 178.3, 558.6 176.5, 555.9 177.0 C 549.9 178.2, 540.7 180.0, 533.8 184.0 C 526.2 188.4, 517.6 195.5, 512.5 202.3 C 508.0 208.0, 505.0 216.2, 505.1 221.6 C 505.2 225.7, 509.7 229.7, 512.9 230.9 C 516.0 232.0, 520.3 230.6, 524.2 228.7 C 529.2 226.3, 533.4 224.3, 539.5 218.0 C 549.5 207.6, 561.4 191.8, 572.3 178.7 C 569.4 184.4, 565.3 190.0, 563.6 195.9 C 561.9 201.5, 560.9 207.9, 562.2 213.2 C 563.4 218.2, 566.9 223.8, 571.1 226.7 C 575.5 229.8, 580.7 231.5, 587.9 231.4 C 598.6 231.3, 608.5 230.6, 624.9 225.9 C 651.5 218.3, 689.9 202.9, 717.0 194.7 C 735.8 189.0, 746.8 185.8, 762.7 184.3 C 779.6 182.6, 800.1 182.1, 815.4 185.2 C 827.6 187.7, 835.1 195.7, 845.0 201.0"/>
+              <path d="M 355.5 145.5 L 348.0 156.5" stroke-width="15"/>
+            </g>
+          </svg>
+        </div>
+        <div class="side-badge" id="sideBadge">安装程序</div>
+        <nav class="steps" id="stepNav">
+          <div class="step-item is-active" data-s="1"><span class="step-ico">⇥</span><span>开始</span><span class="step-check">✓</span></div>
+          <div class="step-item" data-s="2"><span class="step-ico">📄</span><span>用户协议</span><span class="step-check">✓</span></div>
+          <div class="step-item" data-s="3"><span class="step-ico">📁</span><span>安装目录</span><span class="step-check">✓</span></div>
+          <div class="step-item" data-s="4"><span class="step-ico">✓</span><span>确认操作</span><span class="step-check">✓</span></div>
+          <div class="step-item" data-s="5"><span class="step-ico">↓</span><span>执行</span><span class="step-check">✓</span></div>
+          <div class="step-item" data-s="6"><span class="step-ico">◎</span><span>完成</span><span class="step-check">✓</span></div>
+        </nav>
+        <div class="side-foot">{{SETUP_LABEL}}</div>
+      </aside>
+
+      <main class="main">
+        <div class="main-head">
+          <div>
+            <h1 class="main-title" id="headTitle">欢迎使用 RIKA</h1>
+            <p class="main-sub" id="headSub">当前状态 &nbsp;安装程序 · {{VERSION}}</p>
+          </div>
+          <div class="step-counter" id="stepCounter">01 / 06</div>
+        </div>
+
+        <div class="panel-stack">
+        <!-- 01 开始 -->
+        <section class="panel" data-panel="1">
+          <div class="card" id="freshSetup">
+            <h2 class="card-title">首次安装</h2>
+            <div class="kv-list">
+              <span class="kv-k">安装包版本</span><span class="kv-v">RIKA {{VERSION}}</span>
+            </div>
+            <p class="details-note">继续阅读用户协议，之后可以选择安装目录。</p>
+          </div>
+          <p class="card details-note" id="uninstallUnavailable" hidden></p>
+          <div class="card" id="maintenanceSetup" hidden>
+            <div class="kv-list maintenance-details" aria-label="已安装的 RIKA">
+              <span class="kv-k">已安装版本</span><span class="kv-v" id="installedVersion">—</span>
+              <span class="kv-k">安装包版本</span><span class="kv-v">RIKA {{VERSION}}</span>
+              <span class="kv-k">文件状态</span><span class="kv-v" id="installedHealth">—</span>
+            </div>
+            <fieldset class="maintenance-choices">
+              <legend>维护操作</legend>
+              <label class="maintenance-choice"><input type="radio" name="maintenanceOperation" value="upgrade"><span>升级<span class="description">使用安装包的新版本</span></span></label>
+              <label class="maintenance-choice"><input type="radio" name="maintenanceOperation" value="repair"><span>修复<span class="description">补齐并重装当前版本的程序文件</span></span></label>
+              <label class="maintenance-choice"><input type="radio" name="maintenanceOperation" value="remove"><span>卸载<span class="description">移除已核对的程序文件和播放缓存</span></span></label>
+              <label class="remove-data-choice" id="removeDataOption" hidden>
+                <input type="checkbox" id="removeUserData">
+                <span>同时卸载用户数据（登录态 / 下载歌曲）<span class="description">退出当前 Windows 用户的 RIKA 登录，并删除可核验的应用下载。未核验的歌曲、导入的音乐和设置会保留。</span></span>
+              </label>
+            </fieldset>
+            <p class="details-note" id="maintenanceNote"></p>
+          </div>
+        </section>
+
+        <!-- 02 用户协议 -->
+        <section class="panel" data-panel="2" hidden>
+          <div class="eula-box" id="eulaBox">
+            <h4>一、软件性质与第三方声明</h4>
+            <p>RIKA 音乐播放器（以下简称“本软件”）是由独立开发者 zhezhi33 维护的免费开源桌面客户端项目（GitHub 仓库：zhezhi33/Rika-Player）。本软件与网易云音乐（杭州网易云音乐科技有限公司）、QQ 音乐（腾讯音乐娱乐集团）、Apple Music（Apple Inc.）及 Steam（Valve Corporation）等任何第三方平台均无任何隶属、合作、赞助或官方授权关系。</p>
+            <h4>二、知识产权与内容版权</h4>
+            <p>本软件本身不存储、不托管、不传播任何受版权保护的音频、视频、歌词、封面图像或其他数字媒体内容。您在软件内播放或浏览的所有在线内容均直接来源于对应第三方平台接口，其著作权、邻接权及商标权均归原权利人及对应平台所有。请严格遵守您所在地区的相关法律法规及第三方平台的服务条款。</p>
+            <h4>三、使用范围与禁止行为</h4>
+            <p>本软件仅限用于个人学习、技术研究与非商业目的的合法个人音乐播放。您不得将本软件用于任何商业盈利、大规模抓取、绕过付费版权限制、恶意攻击第三方接口或其他违法违规用途。因违规使用本软件所产生的一切法律责任与后果，由使用者自行承担。</p>
+            <h4>四、账号凭据与隐私保护</h4>
+            <p>本软件采用纯本地运行架构，不设立任何远程账号收集服务器。您的第三方平台登录凭据、本地歌单缓存、听歌统计记录及软件偏好设置均仅保存在您本机的用户数据目录中，不会上传至开发者或任何无关第三方。您可随时在软件「设置」中退出登录或手动删除本地数据目录以彻底清除凭据。</p>
+            <h4>五、开源组件与第三方库</h4>
+            <p>本软件集成了包括 Electron、Liquid Glass UI、AMLL（Apple Music-Like Lyrics）等在内的多个开源项目，各组件均遵循其各自的开源许可证（MIT / Apache-2.0 等）。安装与使用本软件即表示您同意同时遵守上述开源组件的许可条款。</p>
+            <h4>六、自动更新与网络访问</h4>
+            <p>本软件在您主动点击「检查更新」时，仅向 GitHub Releases 公开接口查询最新版本号，不会静默上传您的任何设备标识或个人隐私信息。覆盖升级安装过程将保留您原有的本地配置与下载目录。</p>
+            <h4>七、免责声明</h4>
+            <p>本软件按“现状（AS IS）”提供，开发者不对软件的持续可用性、第三方接口变动导致的暂时不可用、或因使用本软件所引起的任何直接或间接损失承担担保或赔偿责任。</p>
+            <h4>八、协议生效</h4>
+            <p>请完整阅读以上全部条款。当您滚动至本协议底部、等待倒计时结束并勾选“我已阅读并同意以上用户协议”继续安装时，即视为您已充分理解并同意受本协议约束。</p>
+          </div>
+          <div class="eula-agree">
+            <label class="eula-check is-locked" id="eulaCheckLabel">
+              <input type="checkbox" id="eulaCheck" disabled>
+              <span>我已阅读并同意以上用户协议与免责声明</span>
+            </label>
+            <span class="eula-timer" id="eulaTimer">请先滚动至协议底部</span>
+          </div>
+        </section>
+
+        <!-- 03 安装目录 -->
+        <section class="panel" data-panel="3" hidden>
+          <div class="card directory-card">
+            <div class="card-title">选择安装位置</div>
+            <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">可直接粘贴或编辑路径，或点击右侧按钮选择文件夹。</p>
+            <div class="dir-row">
+              <input class="dir-input" id="dirInput" type="text" aria-label="安装目录" spellcheck="false">
+              <button class="btn" type="button" id="pickDirBtn">选择文件夹</button>
+            </div>
+            <div style="margin-top:8px;font-size:12px;color:var(--faint);"><span id="spaceHint">正在计算所需空间…</span> · 音乐单独保存</div>
+            <div class="dir-opts">
+              <label><input type="checkbox" id="optDesktop" checked> 创建桌面快捷方式</label>
+              <label><input type="checkbox" id="optStartMenu" checked> 创建开始菜单快捷方式</label>
+            </div>
+            <p class="details-note" id="shortcutNote">如已有指向其他副本的同名快捷方式，将予以保留。</p>
+            <p class="details-note" id="directoryNote" hidden></p>
+          </div>
+        </section>
+
+        <!-- 04 确认操作 -->
+        <section class="panel" data-panel="4" hidden>
+          <div class="card">
+            <div class="kv-list">
+              <span class="kv-k">操作</span>
+              <span class="kv-v" id="confirmOp">首次安装</span>
+              <span class="kv-k">程序版本</span>
+              <span class="kv-v" id="confirmVersion">RIKA {{VERSION}}</span>
+              <span class="kv-k">安装目录</span>
+              <div class="kv-v path-summary"><span id="confirmDir">D:/RIKA</span>
+                <button class="btn path-edit" type="button" id="confirmEditDir" hidden>更改安装目录</button>
+              </div>
+              <span class="kv-k">快捷方式</span>
+              <span class="kv-v" id="confirmShort">桌面 · 开始菜单</span>
+            </div>
+            <label class="remove-data-choice" id="standaloneDataOption" hidden><input type="checkbox" id="standaloneRemoveUserData">
+              <span>同时卸载用户数据（登录态 / 下载歌曲）</span></label>
+            <p class="details-note" id="removeDataWarning" hidden>此 Windows 用户的 RIKA 登录会退出（其他共用此登录的副本也会退出）。可核验的 RIKA 下载将永久删除。手动导入、旧版未核验的音乐和设置不会删除。</p>
+            <label class="remove-consent" id="removeConsent" hidden><input type="checkbox" id="removeCheck">
+              <span id="removeConsentText">我确认卸载此安装。登录信息、下载歌曲及设置仍会保留。</span></label>
+            <p class="operation-error" role="alert" tabindex="-1" id="operationError" hidden></p>
+          </div>
+        </section>
+
+        <!-- 05 执行 -->
+        <section class="panel" data-panel="5" hidden>
+          <div class="card">
+            <div class="prog-text" id="progText">正在校验安装包完整性…</div>
+            <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+            <div class="prog-log" id="progLog">准备写入组件至 D:/RIKA</div>
+          </div>
+        </section>
+
+        <!-- 06 完成 -->
+        <section class="panel" data-panel="6" hidden>
+          <div class="card">
+            <div class="card-title">检查结果</div>
+            <p class="done-copy" id="doneCopy"></p>
+            <p style="font-size:12.5px;color:var(--muted);line-height:1.7;margin-bottom:16px;overflow-wrap:anywhere;">
+              程序目录：<span id="doneDir"></span>
+            </p>
+            <button class="btn" type="button" id="launchBtn">立即启动 RIKA</button>
+            <details class="uninstall-help" id="uninstallHelp" hidden>
+              <summary>卸载方式</summary>
+              <p>双击程序目录里的 <strong>Uninstall-RIKA.exe</strong>，或在 Windows「设置 → 应用 → 已安装的应用」中找到 RIKA 并选择「卸载」。也可以重新打开安装包，在维护模式中选择「卸载」。</p>
+              <p>卸载仅移除经过核对的程序文件，保留下载的音乐、登录信息和本地设置。</p>
+            </details>
+          </div>
+        </section>
+
+        </div>
+        <footer class="main-actions">
+          <div class="main-foot-hint" id="footHint"></div>
+          <div class="main-foot">
+            <button class="btn" type="button" id="prevBtn" hidden>上一步</button>
+            <div class="foot-right">
+              <button class="btn" type="button" id="cancelBtn">取消</button>
+              <button class="btn btn-primary" type="button" id="nextBtn">继续</button>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="exit-dialog" id="exitDialog" aria-labelledby="exitDialogTitle">
+    <h2 id="exitDialogTitle">确定退出 RIKA 安装程序？</h2>
+    <form class="exit-actions" id="exitActions" method="dialog">
+      <button class="btn" type="submit" value="stay" id="staySetup" autofocus>取消</button>
+      <button class="btn btn-primary" type="submit" value="exit" id="confirmExit">退出</button>
+    </form>
+  </dialog>
+
+<script>
+(() => {
+  let step = 1, managed = false, ready = false, operation = 'install', defaultDir = ''
+  let eulaUnlocked = false, eulaCountdownStarted = false, eulaTimerId = 0
+  let canUpgrade = false, canRepair = false, uninstallOnly = false, removalSummary = ''
+  const $ = id => document.getElementById(id)
+  const panels = Array.from(document.querySelectorAll('[data-panel]'))
+  const nav = Array.from(document.querySelectorAll('#stepNav .step-item'))
+  const ops = Array.from(document.querySelectorAll('[name="maintenanceOperation"]'))
+  const labels = { install:'首次安装', upgrade:'升级', repair:'修复', remove:'卸载' }
+  const operationSpace = { install:'安装', upgrade:'升级', repair:'修复', remove:'卸载' }
+  const dir = () => $('dirInput').value.trim()
+  const isRemove = () => operation === 'remove'
+  const withUserData = () => isRemove() && $(uninstallOnly ? 'standaloneRemoveUserData' : 'removeUserData').checked
+  const canProceed = () => ready && (!managed || (operation === 'remove' || operation === 'repair' && canRepair || operation === 'upgrade' && canUpgrade))
+
+  function syncUI() {
+    const phases = uninstallOnly ? (managed ? [4,5,6] : [1]) : (managed ? [1,4,5,6] : [1,2,3,4,5,6])
+    $('stepCounter').textContent = String(phases.indexOf(step)+1).padStart(2,'0') + ' / ' + String(phases.length).padStart(2,'0')
+    panels.forEach(p => { p.hidden = Number(p.dataset.panel) !== step })
+    nav.forEach(it => {
+      const s = Number(it.dataset.s)
+      it.hidden = !phases.includes(s)
+      it.classList.toggle('is-active',s === step)
+      it.classList.toggle('is-done',s < step)
+      if (s === step) it.setAttribute('aria-current','step'); else it.removeAttribute('aria-current')
+    })
+    $('sideBadge').textContent = step === 6 ? (isRemove() ? '已卸载' : '已安装') : (uninstallOnly ? '卸载程序' : managed ? '维护模式' : '首次安装')
+    $('sideBadge').hidden = !ready && !uninstallOnly
+    $('freshSetup').hidden = managed || uninstallOnly
+    $('uninstallUnavailable').hidden = !uninstallOnly || managed
+    $('maintenanceSetup').hidden = !managed
+    $('confirmEditDir').hidden = managed
+    $('confirmOp').textContent = labels[operation] || '请选择'
+    $('confirmDir').textContent = dir()
+    $('confirmVersion').textContent = isRemove() ? $('installedVersion').textContent : 'RIKA {{VERSION}}'
+    $('doneDir').textContent = dir()
+    const shorts = []
+    if ($('optDesktop').checked) shorts.push('桌面')
+    if ($('optStartMenu').checked) shorts.push('开始菜单')
+    $('confirmShort').textContent = isRemove() ? '仅移除仍指向此安装的 RIKA 快捷方式' : (managed ? '保留现有快捷方式' : (shorts.join(' · ') || '不创建'))
+    $('removeConsent').hidden = !isRemove()
+    $('removeDataOption').hidden = !managed || uninstallOnly || !isRemove()
+    $('standaloneDataOption').hidden = !managed || !uninstallOnly || !isRemove()
+    $('removeDataWarning').hidden = !withUserData()
+    $('removeConsentText').textContent = withUserData() ? '我确认卸载，并永久清除上述登录态及可核验的下载。' :
+      '我确认卸载此安装。登录信息、下载歌曲及设置仍会保留。'
+    $('launchBtn').hidden = isRemove()
+    $('uninstallHelp').hidden = step !== 6 || isRemove()
+    $('doneCopy').textContent = isRemove() ? (removalSummary || '程序已卸载。登录信息、下载歌曲和设置仍会保留。') :
+      '程序已' + operationSpace[operation] + '，主程序和应用资源已校验。'
+    const heads = {
+      1:[managed?'维护 RIKA':'欢迎使用 RIKA',ready ? (managed?'选择一项维护操作后核对范围。':'未检测到可验证的正式安装 · RIKA {{VERSION}}') : '正在检查此电脑上的安装状态…'],
+      2:['用户协议','请完整阅读以下许可协议与免责声明。'],
+      3:['安装目录','请选择单独的空目录，可以更改推荐路径。'],
+      4:[isRemove()?'确认卸载':'确认操作',isRemove()?'请先退出 RIKA，并核对下面的卸载范围。':'核对版本、目录和修改范围。'],
+      5:['正在' + (operationSpace[operation] || '处理'),'正在处理 RIKA 程序文件，请不要关闭窗口。'],
+      6:[isRemove()?'已卸载':'操作完成',isRemove()?'查看卸载及数据清理结果。':'RIKA {{VERSION}} 主程序和应用资源已通过校验。'],
+    }
+    $('headTitle').textContent = uninstallOnly && !managed ? '无法卸载 RIKA' : heads[step][0]
+    $('headSub').textContent = uninstallOnly && !managed ? '安装位置或卸载登记未通过验证。' : heads[step][1]
+    $('footHint').textContent = step === 4 ? (isRemove() ? '播放缓存默认清理；不会删除未验证的文件或其他免安装版程序。' :
+      '只写入确认的程序目录；不会改动音乐和本地配置。') : (step === 5 ? '此过程完成前不能退出。' : '')
+    $('prevBtn').hidden = uninstallOnly || step === 1 || step >= 5
+    $('cancelBtn').hidden = step >= 5
+    $('nextBtn').hidden = step === 5 || (uninstallOnly && !managed)
+    $('nextBtn').textContent = step === 4 ? (isRemove()?'确认卸载':(labels[operation]==='首次安装'?'开始安装':labels[operation]||'继续')) : (step === 6 ? '完成' : '继续')
+    $('nextBtn').classList.toggle('btn-danger',step === 4 && isRemove())
+    $('nextBtn').disabled = !canProceed() || (step === 2 && (!eulaUnlocked || !$('eulaCheck').checked)) ||
+      (step === 3 && !dir()) || (step === 4 && isRemove() && !$('removeCheck').checked)
+    $('capClose').disabled = step === 5
+  }
+
+  $('eulaBox').addEventListener('scroll', () => {
+    if (eulaCountdownStarted || eulaUnlocked) return
+    const box = $('eulaBox')
+    if (box.scrollTop + box.clientHeight >= box.scrollHeight - 10) {
+      eulaCountdownStarted = true
+      let left = 3
+      $('eulaTimer').textContent = '请稍候确认（' + left + 's）'
+      eulaTimerId = setInterval(() => {
+        if (--left <= 0) {
+          clearInterval(eulaTimerId)
+          eulaUnlocked = true
+          $('eulaCheck').disabled = false
+          $('eulaCheckLabel').classList.remove('is-locked')
+          $('eulaTimer').textContent = '已可勾选同意'
+          syncUI()
+        } else $('eulaTimer').textContent = '请稍候确认（' + left + 's）'
+      },1000)
+    }
+  })
+  const bridge = window.chrome?.webview
+  const postNative = msg => bridge?.postMessage(msg)
+  const tb = document.querySelector('.titlebar')
+  tb.addEventListener('mousedown',e=>{ if (e.button === 0 && !e.target.closest('button')) postNative({action:'drag'}) })
+  $('capMin').addEventListener('click',()=>postNative({action:'minimize'}))
+  $('capMax').addEventListener('click',()=>postNative({action:'maximize'}))
+  $('capClose').addEventListener('click',()=>{ if (step !== 5) postNative({action:'close'}) })
+
+  bridge?.addEventListener('message',({data}) => {
+    if (!data) return
+    if (data.type === 'init') {
+      removalSummary = ''
+      $('removeUserData').checked = false
+      $('standaloneRemoveUserData').checked = false
+      $('removeCheck').checked = false
+      uninstallOnly = !!data.uninstallOnly
+      managed = !!data.managed
+      ready = !uninstallOnly || managed
+      if (uninstallOnly) step = managed ? 4 : 1
+      canUpgrade = !!data.canUpgrade
+      canRepair = !!data.canRepair
+      operation = uninstallOnly ? 'remove' : managed ? (canUpgrade ? 'upgrade' : canRepair ? 'repair' : '') : 'install'
+      if (uninstallOnly) $('exitDialogTitle').textContent = '确定退出 RIKA 卸载程序？'
+      $('uninstallUnavailable').textContent = uninstallOnly && !managed ? data.defaultNote || '' : ''
+      defaultDir = data.installDir || ''
+      $('dirInput').value = defaultDir
+      $('installedVersion').textContent = data.installedVersion ? 'RIKA ' + data.installedVersion : '—'
+      $('installedHealth').textContent = data.programPresent ? '已验证安装清单' : '主程序或资源缺失'
+      $('directoryNote').textContent = !managed && !uninstallOnly ? data.defaultNote || '' : ''
+      $('directoryNote').hidden = !$('directoryNote').textContent
+      $('maintenanceNote').textContent = canRepair ? '修复会重装此版本的程序文件，不会覆盖音乐和账号数据。' :
+        (canUpgrade ? '安装包版本更高，可升级；修复原版本请使用对应安装包。' : '当前安装包比已安装版本旧。要修复或升级，请使用同版或更高版本的安装包。')
+      $('spaceHint').textContent = '建议可用空间 ' + data.requiredMiB + ' MiB（含预留）'
+      for (const input of ops) {
+        input.disabled = input.value === 'upgrade' && !canUpgrade || input.value === 'repair' && !canRepair
+        input.checked = input.value === operation
+      }
+      syncUI()
+    } else if (data.type === 'window') {
+      document.documentElement.toggleAttribute('data-maximized',!!data.maximized)
+      $('capMax').title = data.maximized ? '还原' : '最大化'
+      $('capMax').setAttribute('aria-label',$('capMax').title)
+    } else if (data.type === 'dirPicked' && data.dir) {
+      $('dirInput').value = data.dir; syncUI()
+    } else if (data.type === 'progress') {
+      $('progFill').style.width = Math.max(4,Math.min(100,Number(data.pct)||0)) + '%'
+      if (data.title) $('progText').textContent = data.title
+      if (data.log) $('progLog').textContent = data.log
+    } else if (data.type === 'installDone') {
+      if (data.dir) $('dirInput').value = data.dir
+      removalSummary = typeof data.cleanupSummary === 'string' ? data.cleanupSummary : ''
+      $('progFill').style.width = '100%'
+      step = 6; syncUI()
+    } else if (data.type === 'installError') {
+      step = 4
+      $('removeCheck').checked = false
+      $('operationError').textContent = (labels[operation] || '操作') + '未完成：' + (data.message || '请重试。')
+      $('operationError').hidden = false
+      syncUI()
+      $('operationError').focus()
+    }
+  })
+  const clearError = () => { $('operationError').hidden = true; $('operationError').textContent = '' }
+  for (const input of ops) input.addEventListener('change',()=>{
+    operation = input.value
+    $('removeCheck').checked = false
+    if (!isRemove()) $('removeUserData').checked = false
+    clearError(); syncUI()
+  })
+  for (const id of ['dirInput','optDesktop','optStartMenu','eulaCheck','removeCheck']) $(id).addEventListener('input',syncUI)
+  for (const id of ['removeUserData','standaloneRemoveUserData']) $(id).addEventListener('input',()=>{
+    $('removeCheck').checked = false
+    syncUI()
+  })
+  const pickFreshDirectory = ()=>{
+    if (ready && !managed && step === 3) postNative({action:'pickDir',dir:dir() || defaultDir})
+  }
+  $('pickDirBtn').addEventListener('click',pickFreshDirectory)
+  $('confirmEditDir').addEventListener('click',()=>{
+    if (step !== 4 || managed) return
+    step = 3
+    clearError(); syncUI()
+    $('dirInput').focus()
+  })
+  $('stepNav').addEventListener('click',e=>{
+    const it=e.target.closest('.step-item')
+    if(!it||it.hidden||step>=5||uninstallOnly) return
+    const s=Number(it.dataset.s)
+    if(s<step){step=s;$('removeCheck').checked=false;clearError();syncUI()}
+  })
+  $('prevBtn').addEventListener('click',()=>{
+    if(!uninstallOnly&&step>1&&step<5){step=managed?1:step-1;$('removeCheck').checked=false;clearError();syncUI()}
+  })
+  $('nextBtn').addEventListener('click',()=>{
+    if($('nextBtn').disabled)return
+    if(step===6){postNative({action:'close'});return}
+    if(step===4){
+      clearError(); step=5; syncUI()
+      $('progFill').style.width='5%'
+      $('progText').textContent='正在准备' + operationSpace[operation] + '…'
+      $('progLog').textContent='程序目录：'+dir()
+      postNative({action:'install',operation,dir:dir(),desktop:!managed&&$('optDesktop').checked,
+        startMenu:!managed&&$('optStartMenu').checked,removeConfirmed:isRemove()&&$('removeCheck').checked,
+        removeUserData:withUserData()})
+      return
+    }
+    step = managed ? 4 : step+1
+    syncUI()
+  })
+  const exitDialog = $('exitDialog')
+  $('cancelBtn').addEventListener('click',()=>{
+    if (step < 5 && !exitDialog.open) exitDialog.showModal()
+  })
+  $('exitActions').addEventListener('submit',e=>{
+    e.preventDefault()
+    if (!exitDialog.open) return
+    exitDialog.close()
+    if (e.submitter?.value === 'exit' && step < 5) postNative({action:'close'})
+  })
+  $('launchBtn').addEventListener('click',()=>postNative({action:'launch'}))
+  syncUI()
+})()
+</script>
+</body>
+</html>

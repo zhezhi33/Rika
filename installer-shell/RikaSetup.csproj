@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>2.0.2</Version>
+    <AssemblyName Condition="'$(SetupBuildLabel)' == ''">RIKA-$(Version)</AssemblyName>
+    <AssemblyName Condition="'$(SetupBuildLabel)' != ''">RIKA-$(SetupBuildLabel)</AssemblyName>
+    <ApplicationIcon>..\build\icon.ico</ApplicationIcon>
+    <Product>RIKA Setup</Product>
+    <Company>RIKA</Company>
+    <AssemblyName Condition="'$(RikaUninstaller)' == 'true'">Uninstall-RIKA</AssemblyName>
+    <DefineConstants Condition="'$(RikaUninstaller)' == 'true'">$(DefineConstants);RIKA_UNINSTALLER</DefineConstants>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="RikaSetupBuildLabel" Value="$(SetupBuildLabel)" Condition="'$(SetupBuildLabel)' != ''" />
+    <EmbeddedResource Include="ui.html" LogicalName="RikaSetup.ui.html" />
+    <EmbeddedResource Include="payload.sha256" LogicalName="RikaSetup.payload.sha256" Condition="'$(RikaUninstaller)' != 'true'" />
+    <EmbeddedResource Include="uninstaller-out\Uninstall-RIKA.exe" LogicalName="RikaSetup.Uninstall-RIKA.exe" Condition="'$(RikaUninstaller)' != 'true'" />
+    <EmbeddedResource Include="uninstall.ps1" LogicalName="RikaSetup.uninstall.ps1" />
+    <EmbeddedResource Include="payload.zip" LogicalName="RikaSetup.payload.zip" Condition="'$(RikaUninstaller)' != 'true'" />
+  </ItemGroup>
+  <!-- 只使用 WinForms。移除包额外注入的 WPF 引用，避免 WindowsBase 冲突。 -->
+  <Target Name="ExcludeWebViewWpf" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
+</Project>

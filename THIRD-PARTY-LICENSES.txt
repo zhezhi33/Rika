@@ -1,0 +1,45 @@
+RIKA · 第三方组件许可说明
+================================================================
+
+本程序使用了下列第三方开源组件。各组件的版权与许可条款如下，
+完整许可证原文见本文件后续部分或对应组件目录内的 LICENSE 文件。
+
+----------------------------------------------------------------
+
+【歌词界面组件】@applemusic-like-lyrics（AGPL-3.0-only）
+  @applemusic-like-lyrics/core        v0.6.0   AGPL-3.0-only
+  @applemusic-like-lyrics/react-full  v0.5.0   AGPL-3.0-only
+  @applemusic-like-lyrics/react       v0.6.0   AGPL-3.0-only
+  仓库：https://github.com/amll-dev/applemusic-like-lyrics
+  说明：歌词播放器、完整播放器界面（封面/控制/进度/歌词）与流体背景渲染。
+        本程序对其做了集成与适配（vendor/amll、vendor/amll-full），未修改其源码。
+        许可全文见：vendor/amll/LICENSE
+
+  这部分的运行依赖（均随上述组件一起分发）：
+    react / react-dom      v19        MIT
+    jotai                  v2         MIT
+    framer-motion          v13        MIT
+    classnames             v2         MIT
+    corner-smoothing       v0.1       MIT
+    react-toastify         v11        MIT
+    @ungap/structured-clone            ISC
+
+【音乐 API】
+  @neteasecloudmusicapienhanced/api  v4.41.1   MIT
+    https://github.com/NeteaseCloudMusicApiEnhanced/api-enhanced
+  @yakult-green-tea/qq-music-api     v3.3.6    MIT
+    https://github.com/yakult-green-tea/qq-music-api
+  注意：前者内含 @unblockneteasemusic/server（LGPL-3.0-only），
+        本程序以独立依赖方式引用、未修改其源码，其许可全文随包附带。
+
+【运行时与打包】
+  electron          v33.4.11   MIT   https://github.com/electron/electron
+  electron-builder  v25.1.8    MIT   https://github.com/electron-userland/electron-builder
+
+【歌词数据】
+  amll-dev/amll-ttml-db   CC0-1.0   https://github.com/amll-dev/amll-ttml-db
+
+----------------------------------------------------------------
+
+其余依赖（约 490 个）以 MIT / ISC / BSD / Apache-2.0 为主，
+完整清单可用 `npm ls --all` 查看。

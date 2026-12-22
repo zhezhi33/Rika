@@ -1,0 +1,291 @@
+/* RIKA · 本地音乐播放器 —— 设计变量
+ *
+ * 五套主题，靠 <html data-theme="blue|rose|mono|paper|mist"> 切换：
+ *   blue   冰蓝 / 靛蓝（默认，深色）
+ *   rose   莓红 / 玫瑰（深色）
+ *   mono   中性黑白 + 单点亮色（深色）
+ *   paper  暖白 / 琥珀（亮色）
+ *   mist   冷白 / 靛蓝（亮色）
+ * 深色三套自带 color-scheme: dark，亮色两套覆盖为 light（表单控件、滚动条跟着变）。
+ *
+ * 所有界面颜色只能引用这里的变量，页面里不要再写死色值，
+ * 否则换主题时会有一半不变色。
+ */
+@font-face {
+  font-family: "MiSans";
+  src: url("vendor/fonts/MiSansVF.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("vendor/fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+html, body, button, input, select, textarea,
+.amll-lyric-player, .lf-amll {
+  font-family: var(--font-sans);
+}
+
+:root {
+  color-scheme: dark;
+
+  /* 字体：默认 MiSans 可变字体，可通过 html[data-font="system"] 切回系统字体 */
+  --font-sans: "MiSans", "Inter", "SF Pro Display", "SF Pro Text", "PingFang SC",
+    "Noto Sans SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+
+  /* Liquid Glass 液态玻璃材质系统（深色默认） */
+  --glass-bg: color-mix(in oklch, var(--color-surface) 64%, transparent);
+  --glass-bg-elevated: color-mix(in oklch, var(--color-surface-2) 72%, transparent);
+  --glass-bg-strong: color-mix(in oklch, var(--color-surface-2) 84%, transparent);
+  --glass-border: oklch(100% 0 0 / 0.14);
+  --glass-border-strong: oklch(100% 0 0 / 0.24);
+  --glass-specular: inset 0 1px 0 oklch(100% 0 0 / 0.22), inset 0 -1px 0 oklch(0% 0 0 / 0.25);
+  --glass-shadow: 0 12px 36px oklch(0% 0 0 / 0.34), 0 2px 8px oklch(0% 0 0 / 0.22);
+  --glass-blur: blur(24px) saturate(175%);
+  --glass-pill-bg: oklch(100% 0 0 / 0.08);
+  --glass-pill-active: oklch(100% 0 0 / 0.15);
+
+  /* 字号阶梯（只四档：辅助 / 正文 / 说明 / 标题） */
+  --text-xs: 11px;
+  --text-sm: 13px;
+  --text-md: 15px;
+  --text-lg: 24px;
+
+  /* 间距 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* 圆角 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-full: 999px;
+
+  /* 阴影 */
+  --shadow-sm: 0 2px 6px oklch(0% 0 0 / 0.26);
+  --shadow-md: 0 12px 32px oklch(0% 0 0 / 0.38);
+
+  /* 尺寸 */
+  --titlebar-h: 50px;
+  --caption-w: 46px;       /* 标题栏右侧按钮：与系统最小化/最大化/关闭同宽 */
+  --caption-h: 32px;
+  --caption-inset: 138px;  /* 右上角要让给 Windows 的最小化/最大化/关闭 */
+  --sidebar-w: 264px;
+  --player-h: 86px;
+  --player-max-w: 1680px;  /* 悬浮播放条上限：普通窗口会铺满，超宽屏才收住 */
+
+  /* 动效 */
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --dur: 220ms;
+}
+
+html[data-font="system"] {
+  --font-sans: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+html[data-font="pingfang"] {
+  --font-sans: "PingFang SC", "Source Han Sans SC", "Noto Sans CJK SC", "MiSans", "Microsoft YaHei", system-ui, sans-serif;
+}
+html[data-font="sourcehan"] {
+  --font-sans: "Source Han Sans SC", "Source Han Sans CN", "Noto Sans CJK SC", "Noto Sans SC", "MiSans", "Microsoft YaHei", system-ui, sans-serif;
+}
+html[data-font="mono"] {
+  --font-sans: "Cascadia Mono", "SF Mono", Consolas, "Sarasa Mono SC", "Noto Sans Mono CJK SC", "MiSans", monospace;
+}
+
+html[data-theme="paper"],
+html[data-theme="mist"] {
+  --glass-bg: color-mix(in oklch, var(--color-surface) 74%, transparent);
+  --glass-bg-elevated: color-mix(in oklch, var(--color-surface) 84%, transparent);
+  --glass-bg-strong: color-mix(in oklch, var(--color-surface) 92%, transparent);
+  --glass-border: oklch(0% 0 0 / 0.09);
+  --glass-border-strong: oklch(0% 0 0 / 0.16);
+  --glass-specular: inset 0 1px 0 oklch(100% 0 0 / 0.85), inset 0 -1px 0 oklch(0% 0 0 / 0.06);
+  --glass-shadow: 0 10px 30px oklch(0% 0 0 / 0.10), 0 2px 8px oklch(0% 0 0 / 0.06);
+  --glass-pill-bg: oklch(0% 0 0 / 0.05);
+  --glass-pill-active: oklch(0% 0 0 / 0.10);
+}
+
+/* ---------- 1. 冰蓝 / 靛蓝 ---------- */
+:root,
+:root[data-theme="blue"] {
+  --color-bg: oklch(17.5% 0.014 258);
+  --color-surface: oklch(21% 0.016 258);
+  --color-surface-2: oklch(24.5% 0.018 258);
+  --color-surface-3: oklch(28.5% 0.02 258);
+  --color-surface-4: oklch(38% 0.02 258);
+
+  --color-text: oklch(96% 0.006 250);
+  --color-muted: oklch(74% 0.014 250);
+  --color-faint: oklch(66% 0.014 250);
+
+  --color-line: oklch(29.5% 0.016 258);
+  --color-line-soft: oklch(25.5% 0.015 258);
+
+  --color-primary: oklch(76% 0.13 240);
+  --color-primary-hover: oklch(82% 0.12 240);
+  --color-primary-dim: oklch(64% 0.12 240);
+  --color-primary-2: oklch(58% 0.14 274);      /* 渐变的暗端 */
+  --color-primary-ink: oklch(19% 0.03 258);
+
+  --color-player-bg: oklch(24% 0.018 258 / 0.92);
+  --color-player-line: oklch(34% 0.02 258);
+  --color-scrim: oklch(17.5% 0.014 258 / 0.86);
+  --color-danger: oklch(66% 0.17 25);
+}
+
+/* ---------- 2. 莓红 / 玫瑰 ---------- */
+:root[data-theme="rose"] {
+  --color-bg: oklch(17% 0.012 15);
+  --color-surface: oklch(20.5% 0.014 15);
+  --color-surface-2: oklch(24% 0.016 15);
+  --color-surface-3: oklch(28% 0.018 15);
+  --color-surface-4: oklch(38% 0.018 15);
+
+  --color-text: oklch(96% 0.006 20);
+  --color-muted: oklch(74% 0.016 18);
+  --color-faint: oklch(66% 0.016 18);
+
+  --color-line: oklch(29% 0.014 15);
+  --color-line-soft: oklch(25% 0.013 15);
+
+  --color-primary: oklch(74% 0.15 12);
+  --color-primary-hover: oklch(80% 0.13 12);
+  --color-primary-dim: oklch(63% 0.14 12);
+  --color-primary-2: oklch(54% 0.15 350);
+  --color-primary-ink: oklch(19% 0.03 15);
+
+  --color-player-bg: oklch(23.5% 0.015 15 / 0.92);
+  --color-player-line: oklch(34% 0.017 15);
+  --color-scrim: oklch(17% 0.012 15 / 0.86);
+  --color-danger: oklch(68% 0.16 32);
+}
+
+/* ---------- 3. 中性黑白 + 单点亮色 ---------- */
+:root[data-theme="mono"] {
+  --color-bg: oklch(16.5% 0.004 260);
+  --color-surface: oklch(20% 0.004 260);
+  --color-surface-2: oklch(23.5% 0.004 260);
+  --color-surface-3: oklch(27.5% 0.004 260);
+  --color-surface-4: oklch(38% 0.004 260);
+
+  --color-text: oklch(97% 0.002 260);
+  --color-muted: oklch(75% 0.003 260);
+  --color-faint: oklch(67% 0.003 260);
+
+  --color-line: oklch(30% 0.004 260);
+  --color-line-soft: oklch(25% 0.004 260);
+
+  --color-primary: oklch(94% 0.004 260);
+  --color-primary-hover: oklch(98% 0.003 260);
+  --color-primary-dim: oklch(82% 0.004 260);
+  --color-primary-2: oklch(66% 0.004 260);
+  --color-primary-ink: oklch(16.5% 0.004 260);
+
+  --color-player-bg: oklch(23% 0.004 260 / 0.92);
+  --color-player-line: oklch(35% 0.004 260);
+  --color-scrim: oklch(16.5% 0.004 260 / 0.86);
+  --color-danger: oklch(66% 0.17 25);
+}
+
+/* ---------- 4. 亮色 · 暖白 / 琥珀 ---------- */
+:root[data-theme="paper"] {
+  color-scheme: light;
+
+  --color-bg: oklch(97.5% 0.008 75);
+  --color-surface: oklch(99.2% 0.004 75);
+  --color-surface-2: oklch(94.5% 0.012 75);
+  --color-surface-3: oklch(90.5% 0.016 75);
+  --color-surface-4: oklch(80% 0.02 75);
+
+  --color-text: oklch(24% 0.014 70);
+  --color-muted: oklch(46% 0.014 70);
+  --color-faint: oklch(53% 0.012 70);
+
+  --color-line: oklch(88% 0.012 75);
+  --color-line-soft: oklch(92% 0.01 75);
+
+  --color-primary: oklch(54% 0.15 52);
+  --color-primary-hover: oklch(52% 0.16 52);
+  --color-primary-dim: oklch(68% 0.12 52);
+  --color-primary-2: oklch(72% 0.13 32);
+  --color-primary-ink: oklch(99% 0.004 75);
+
+  --color-player-bg: oklch(99.5% 0.004 75 / 0.97);
+  --color-player-line: oklch(87% 0.014 75);
+  --color-scrim: oklch(30% 0.01 70 / 0.34);
+  --color-danger: oklch(55% 0.19 27);
+}
+
+/* ---------- 5. 亮色 · 冷白 / 靛蓝 ---------- */
+:root[data-theme="mist"] {
+  color-scheme: light;
+
+  --color-bg: oklch(97% 0.006 240);
+  --color-surface: oklch(99.3% 0.003 240);
+  --color-surface-2: oklch(94% 0.01 240);
+  --color-surface-3: oklch(89.5% 0.016 240);
+  --color-surface-4: oklch(79% 0.022 240);
+
+  --color-text: oklch(23% 0.014 250);
+  --color-muted: oklch(45% 0.016 248);
+  --color-faint: oklch(52% 0.014 248);
+
+  --color-line: oklch(87.5% 0.012 240);
+  --color-line-soft: oklch(91.5% 0.01 240);
+
+  --color-primary: oklch(55% 0.14 248);
+  --color-primary-hover: oklch(49% 0.15 248);
+  --color-primary-dim: oklch(66% 0.11 248);
+  --color-primary-2: oklch(62% 0.13 280);
+  --color-primary-ink: oklch(99% 0.003 240);
+
+  --color-player-bg: oklch(99.5% 0.003 240 / 0.97);
+  --color-player-line: oklch(86.5% 0.014 240);
+  --color-scrim: oklch(28% 0.01 250 / 0.34);
+  --color-danger: oklch(55% 0.19 27);
+}
+
+/* Shift before Tab should not draw a keyboard ring on a clicked control. */
+:root [data-rika-pointer-focus]:focus-visible { outline: none !important; }
+
+/* Loading copy only. Keep the base ink readable on each theme rather than using
+   translucent white on every surface. Mini and main windows share these tokens. */
+.loading-shimmer {
+  color: var(--rika-loading-ink, var(--color-muted, #bec5d4));
+}
+@keyframes rika-loading-sweep {
+  from { background-position: 100% 50%; }
+  to { background-position: -100% 50%; }
+}
+@supports (background-clip: text) and (color: color-mix(in oklab, white, black)) {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .loading-shimmer {
+      --_ink: var(--rika-loading-ink, var(--color-muted, #bec5d4));
+      --_peak: color-mix(in oklab, var(--rika-loading-peak, var(--color-text, #f5f7fa)) 82%, var(--_ink));
+      background-image: linear-gradient(90deg, var(--_ink) 40%, var(--_peak) 50%, var(--_ink) 60%);
+      background-clip: text;
+      background-size: 200% 100%;
+      background-repeat: repeat-x; /* 偏移超过背景宽度时，暗色底文字也不会消失。 */
+      color: transparent;
+      animation: rika-loading-sweep 2.2s linear infinite;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .loading-shimmer { color: CanvasText; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur: 0ms; }
+}

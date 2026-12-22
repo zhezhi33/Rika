@@ -1,0 +1,198 @@
+/* Daily Sky owns only the center of the existing recommendation card. */
+.home-daily-hero .home-daily-sky {
+  --sky-grid: color-mix(in srgb,var(--color-text) 17%,transparent);
+  --sky-horizon: color-mix(in srgb,var(--color-text) 35%,transparent);
+  --sky-ink: #9bc8ff; --sky-night: #131b34; --sky-sun: #ffdf9b;
+  position:absolute; grid-row:1 / 2; grid-column:2 / 3; inset:4px -4px 2px; min-width:0;
+  z-index:1; pointer-events:none; border-radius:15px; overflow:hidden;
+}
+.home-daily-hero .home-daily-clock { z-index:2; }
+.home-daily-sky .home-sky-current,.home-daily-sky .home-sky-previous { position:absolute; inset:0; }
+/* One continuous sky on the existing glass card, not another inset surface. */
+.home-daily-hero:has(> .home-daily-sky[data-mode=sun])::before {
+  content:""; position:absolute; inset:1px; z-index:1; pointer-events:none; border-radius:inherit;
+  background:linear-gradient(180deg,var(--daily-dawn-top,#20496fb0) 0%,var(--daily-dawn-mid,#183e6698) 33%,
+    var(--daily-dawn-low,#163b6360) 57%,transparent 71%);
+  mask-image:linear-gradient(90deg, transparent 8%, black 34% 70%, transparent 88%);
+}
+.home-daily-hero .home-daily-sky[data-mode=sun] {
+  --sky-grid: rgb(145 171 199 / .16);
+  --sky-horizon: rgb(142 161 182 / .30);
+  --sky-curve: rgb(171 191 210 / .60);
+  inset:-16px -4px -11px; border-radius:0; overflow:visible;
+}
+.home-daily-sky .home-sky-plot { position:absolute; inset:-12px 5px 10px; }
+.home-daily-sky .home-sky-plot svg {
+  display:block; width:100%; height:100%; overflow:visible;
+  mask-image:linear-gradient(90deg,transparent 0%,black 15% 85%,transparent 100%);
+}
+.home-daily-sky :is(.home-sky-grid,.home-sky-horizon,.home-sky-curve) { vector-effect:non-scaling-stroke; fill:none; }
+.home-daily-sky .home-sky-grid { stroke:var(--sky-grid); stroke-width:.65; stroke-dasharray:1 3; }
+.home-daily-sky .home-sky-grid--horizontal { stroke-opacity:.65; }
+.home-daily-sky .home-sky-horizon { stroke:var(--sky-horizon); stroke-width:.8; }
+.home-daily-sky .home-sky-curve { stroke:var(--sky-curve); stroke-width:1.55; stroke-linecap:round; stroke-linejoin:round; }
+.home-daily-sky .home-sky-axis { position:absolute; inset:auto 5px 0; min-width:0; height:16px;
+  color:color-mix(in srgb,var(--color-text) 66%,transparent); font:500 10px/1.3 var(--font-sans); white-space:nowrap; }
+.home-daily-sky .home-sky-axis span {position:absolute;left:var(--sky-tick)}
+.home-daily-sky .home-sky-axis span:last-child {transform:translateX(-100%)}
+.home-daily-sky .home-sky-dot { position:absolute; width:7px;height:7px; left:var(--sky-x);top:var(--sky-y);transform:translate(-50%,-50%);
+  border-radius:50%;background:#c5cfdd;box-shadow:0 0 6px rgb(197 214 231 / .51); }
+.home-daily-sky .home-sky-dot[data-day] { width:12px;height:12px;
+  background:radial-gradient(circle at 36% 33%,#fffdf2 10%,#fff6df 65%,#ead8b5 100%);
+  box-shadow:0 0 6px rgb(255 247 219 / .64),0 0 15px 4px rgb(244 232 198 / .32); }
+html:is([data-theme=paper],[data-theme=mist]) .home-daily-hero .home-daily-sky { --sky-ink:#4777ad;--sky-night:#6a83b4;--sky-sun:#af641e; }
+html:is([data-theme=paper],[data-theme=mist]) .home-daily-hero:has(> .home-daily-sky[data-mode=sun]) {
+  --daily-dawn-top:#9cbddd5c;--daily-dawn-mid:#a3c4e34d;--daily-dawn-low:#b7cee42e;
+}
+html:is([data-theme=paper],[data-theme=mist]) .home-daily-hero .home-daily-sky[data-mode=sun] {
+  --sky-grid:rgb(55 93 135 / .21);--sky-horizon:rgb(71 93 118 / .27);
+  --sky-curve:rgb(70 98 127 / .58);
+}
+html:is([data-theme=paper],[data-theme=mist]) .home-daily-sky .home-sky-dot {background:#6581a2;}
+html:is([data-theme=paper],[data-theme=mist]) .home-daily-sky .home-sky-dot[data-day] {
+  background:#fff6dc;box-shadow:0 0 0 1px rgb(135 101 59 / .31),0 0 10px 2px rgb(255 232 175 / .50);
+}
+
+.home-daily-sky .home-sky-enter { animation:rika-new-sky .74s ease-out both; }
+.home-daily-sky .home-sky-previous { animation:rika-old-sky .74s ease-out both; }
+@keyframes rika-new-sky { from {opacity:0} to {opacity:1} }
+@keyframes rika-old-sky { from {opacity:1} to {opacity:0} }
+/* Weather is foreground only. The original daily card is the only background. */
+.home-daily-hero .home-daily-sky[data-mode=weather] {
+  --sky-weather-foot:18px; inset-block-end:-17px; border-radius:0; overflow:visible;
+}
+.home-daily-sky[data-mode=weather] :is(.home-sky-current,.home-sky-previous) { background:none; }
+.home-daily-sky .home-sky-precip {
+  position:absolute; inset:0; overflow:hidden; pointer-events:none;
+  mask-image:linear-gradient(90deg,transparent,black 11% 89%,transparent);
+}
+.home-daily-sky .home-sky-precip i {
+  position:absolute; left:var(--at); top:0; width:1px;height:16px;border-radius:99px;opacity:.45;
+  background:linear-gradient(transparent,var(--sky-ink));
+  transform:translateY(-20px) rotate(13deg);
+  animation:rika-precip-fall var(--speed,1s) linear var(--delay) infinite;
+}
+@keyframes rika-precip-fall { from {transform:translate(14px,-20px) rotate(13deg)} to {transform:translate(-21px,177px) rotate(13deg)} }
+.home-daily-sky .home-sky-precip .home-sky-rain-drop {
+  top:0;bottom:0; width:1.15px;height:auto;background:none;opacity:.67;
+  animation-name:rika-rain-to-frame;
+}
+.home-daily-sky .home-sky-rain-drop::before {
+  content:"";position:absolute;top:0;left:0; width:100%;height:var(--drop-length,15px);border-radius:999px;
+  background:linear-gradient(transparent,color-mix(in srgb,var(--sky-ink) 85%,white));
+  transform:skewX(-13deg);transform-origin:50% 100%;
+}
+@keyframes rika-rain-to-frame {
+  0% {transform:translate(14px,-20px);opacity:.67}
+  86% {transform:translate(-13px,calc(100% - var(--drop-length,15px)));opacity:.72}
+  90%,100% {transform:translate(-13px,calc(100% - var(--drop-length,15px)));opacity:0}
+}
+.home-daily-sky .home-sky-rain-contact {
+  position:absolute;left:calc(var(--at) - 12.425px);bottom:0;
+  width:9px;height:4px;border-bottom:1px solid var(--sky-ink);border-radius:50%;opacity:0;
+  transform-origin:50% 100%;
+  animation:rika-rain-contact var(--speed,1s) linear var(--delay) infinite;
+}
+.home-daily-sky .home-sky-rain-contact::before {
+  content:""; position:absolute;left:4px;bottom:1px;width:1.5px;height:1.5px;border-radius:50%;
+  background:var(--sky-ink);box-shadow:-3px -1px var(--sky-ink),3px -2px var(--sky-ink);
+}
+@keyframes rika-rain-contact {
+  0%,86% {opacity:0;transform:translateX(-50%) scale(.3,.55)}
+  90% {opacity:.74;transform:translate(-50%,-1px) scale(.80,.88)}
+  100% {opacity:0;transform:translate(-50%,-3px) scale(1.45,1.13)}
+}
+.home-daily-sky :is([data-sky-type=snow],[data-sky-type=snow-heavy],[data-sky-type=hail]) .home-sky-precip i,
+.home-daily-sky .home-sky-precip .home-sky-flake {
+  width:3px;height:3px;background:var(--sky-ink);
+  animation-name:rika-snow-fall;animation-duration:calc(var(--speed,1s)*3.1);
+}
+@keyframes rika-snow-fall {
+  0% {transform:translate(-2px,-8px)} 42% {transform:translate(10px,73px)} 100% {transform:translate(-6px,173px)}
+}
+/* A soft flash belongs to the small lightning mark, never a card-wide glow. */
+@keyframes rika-distant-lightning { 0%,83%,100% {opacity:.09} 89%,92% {opacity:.40} 97% {opacity:.12} }
+
+.home-daily-sky .home-sky-weather-info,.home-daily-sky .home-sky-weather-sub,.home-daily-sky .home-sky-status {
+  position:absolute; z-index:1; right:8px; color:var(--color-text);white-space:nowrap;max-width:calc(100% - 16px);
+}
+.home-daily-sky .home-sky-weather-info { top:8px;display:flex;align-items:center;gap:5px;font-size:clamp(9px,2.05cqw,12px); }
+.home-daily-sky .home-sky-icon { width:19px;height:19px;flex:none;color:var(--sky-ink); }
+.home-daily-sky :is([data-sky-type=clear],[data-sky-type=clear-night]) .home-sky-icon { width:26px;height:26px; }
+.home-daily-sky [data-sky-type=clear] .home-sky-icon { color:#ffda8e;filter:drop-shadow(0 0 5px rgb(255 211 135 / .43)); }
+.home-daily-sky [data-sky-type=clear-night] .home-sky-icon { color:#c8d3ee; }
+html:is([data-theme=paper],[data-theme=mist]) .home-daily-sky [data-sky-type=clear] .home-sky-icon { color:#ab641c; }
+html:is([data-theme=paper],[data-theme=mist]) .home-daily-sky [data-sky-type=clear-night] .home-sky-icon { color:#59719b; }
+.home-daily-sky .home-sky-temperature { font-size:1.4em; font-weight:680;font-variant-numeric:tabular-nums; }
+.home-daily-sky .home-sky-condition,.home-daily-sky .home-sky-weather-sub,.home-daily-sky .home-sky-status { text-overflow:ellipsis;overflow:hidden; }
+.home-daily-sky .home-sky-weather-sub,.home-daily-sky .home-sky-status { bottom:calc(var(--sky-weather-foot,0px) + 4px);font-size:11px; opacity:.85; }
+@container (max-width:530px) {
+  .home-daily-hero .home-daily-sky { grid-row:2 / 3; grid-column:1 / -1; inset:-9px 0 -9px; }
+  .home-daily-hero .home-daily-sky[data-mode=sun] { inset:1px 0 -10px; }
+  .home-daily-sky .home-sky-plot { inset-block:-8px 13px; }
+  .home-daily-hero .home-daily-sky[data-mode=weather] { --sky-weather-foot:13px; inset-block-end:-17px; }
+  .home-daily-hero:has(> .home-daily-sky[data-mode=sun])::before {
+    background:linear-gradient(180deg,transparent 46%,var(--daily-dawn-low,#163b6360) 65%,
+      var(--daily-dawn-low,#163b6360) 73%,transparent 87%);
+  }
+  .home-daily-hero .home-daily-clock { min-height:73px;display:flex;align-items:center;justify-content:center; }
+  .home-daily-sky .home-sky-weather-info {font-size:11px}
+}
+html[data-rika-presentation=hidden] .home-daily-sky .home-sky-precip i,
+html[data-rika-presentation=hidden] .home-daily-sky .home-sky-rain-contact {animation-play-state:paused}
+@media (prefers-reduced-motion:reduce) {
+  .home-daily-sky .home-sky-precip i,.home-daily-sky .home-sky-rain-contact,
+  .home-daily-sky .home-sky-enter,.home-daily-sky .home-sky-previous {animation:none!important}
+  .home-daily-sky .home-sky-precip i {display:none}
+  .home-daily-sky .home-sky-rain-contact {opacity:.22;transform:translateX(-50%) scale(.8)}
+}
+@media(forced-colors:active) {
+  .home-daily-hero:has(> .home-daily-sky[data-mode=sun])::before {display:none;}
+  .home-daily-hero .home-daily-sky[data-mode=sun] {
+    --sky-grid:GrayText;--sky-horizon:GrayText;--sky-curve:CanvasText;
+  }
+  .home-daily-hero .home-daily-sky {--sky-ink:GrayText;--sky-sun:CanvasText;}
+  .home-daily-hero .home-sky-dot {background:CanvasText!important;box-shadow:none!important;}
+  .home-daily-sky .home-sky-precip {display:none}
+}
+#dailySkyOptions { padding: 4px 14px 14px; }
+#dailySkyOptions[hidden],#dailySkyOptions [hidden] {display:none!important}
+#dailySkyOptions p {margin:7px 0;line-height:1.45}
+#dailySkyOptions .daily-sky-controls { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px }
+#dailySkyOptions .daily-sky-city-input { min-width:0;width:min(100%,185px);border-radius:999px;min-height:30px;padding:0 10px;
+  color:var(--color-text);background:var(--glass-pill-bg);border:1px solid var(--glass-border);font:inherit;font-size:12px; }
+#dailySkyOptions .daily-sky-city-results { display:flex;flex-wrap:wrap;gap:4px;margin-top:5px; }
+#dailySkyOptions .daily-sky-city-results button { border:1px solid var(--glass-border); }
+#dailySkyOptions a { color:var(--color-text);text-decoration:underline;text-underline-offset:2px; }
+
+.home-daily-sky .home-sky-by {position:absolute; inset:auto auto calc(var(--sky-weather-foot,0px) + 4px) 8px; z-index:1; pointer-events:auto;
+  font-size:9px; color:color-mix(in srgb,var(--color-text) 72%,transparent); text-decoration:none; }
+.home-daily-sky .home-sky-by:hover,.home-daily-sky .home-sky-by:focus-visible {text-decoration:underline;}
+.home-daily-sky .home-sky-lightning {position:absolute;right:24%;top:11%;width:22px;height:28px;color:#b8c7ff;
+  opacity:.12;filter:drop-shadow(0 0 7px rgb(175 195 255 / .47));animation:rika-distant-lightning 14s ease-in-out infinite;}
+html[data-rika-presentation=hidden] .home-daily-sky .home-sky-lightning {animation-play-state:paused}
+@media(prefers-reduced-motion:reduce), (forced-colors:active) {
+  .home-daily-sky .home-sky-lightning {animation:none}
+}
+
+
+#dailySkyOptions .daily-sky-auth-row { padding:5px 0; min-height:39px; }
+
+/* The weather paint is part of the original glass card: no inset frame or input layer. */
+.home-daily-hero > .rika-weather-paper {
+  position:absolute; grid-area:auto; inset:0; box-sizing:border-box;
+  width:100%; height:100%; border-radius:inherit; pointer-events:none; z-index:1;
+}
+.home-daily-hero > .rika-weather-paper[hidden] { display:none; }
+.home-daily-hero:has(> .rika-weather-paper) :is(.home-daily-left,.home-daily-right,.home-daily-clock,.home-daily-sky) { z-index:2; }
+.home-daily-hero:has(> .rika-weather-paper) .home-daily-sky :is(.home-sky-precip,.home-sky-lightning) { display:none; }
+.home-daily-hero:has(> .rika-weather-paper) .home-daily-sky .home-sky-by { opacity:.78; }
+
+.home-daily-hero > .rika-weather-impact { z-index:3; pointer-events:none; }
+
+/* Both particle canvases remain behind the live clock glyphs and ignore input. */
+.home-daily-hero:has(> .rika-weather-paper) .home-daily-clock { z-index:4; }
+
+.rika-snow-baseline { display:inline-block; width:0; height:0; margin:0; padding:0; border:0; vertical-align:baseline; pointer-events:none; }
+
+.home-daily-hero:has(.home-sky-current:is([data-sky-type=snow],[data-sky-type=snow-heavy])) > .home-daily-left { z-index:4; }
