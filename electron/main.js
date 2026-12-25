@@ -26,6 +26,7 @@ let playbackCache = null
 let roomLan = null
 let roomTunnel = null
 let shuttingDown = false
+let desktopLyricOpenPreference
 let miniLayout = 'b'
 let miniPinned = true
 let lastMiniState = null
@@ -570,14 +571,35 @@ function registerIpc() {
     if (!authorizedDownloadEvent(event) || !win.isFocused()) return {ok:false,reason:'unavailable'}
     return require('./desktop-color-picker').pickWindowsColor()
   })
-  ipcMain.on('lyric:open', () => {
-    if (!serverInfo) return
+  // Store intent separately from native window lifetime; quitting never means off.
+  const lyricOpenFile = () => path.join(app.getPath('userData'), 'desktop-lyric-open.json')
+  function readDesktopLyricOpen() {
+    if (desktopLyricOpenPreference !== undefined) return desktopLyricOpenPreference
+    try { desktopLyricOpenPreference = JSON.parse(fs.readFileSync(lyricOpenFile(), 'utf8')).open === true }
+    catch (_) { desktopLyricOpenPreference = false }
+    return desktopLyricOpenPreference
+  }
+  function rememberDesktopLyricOpen(open) {
+    if (readDesktopLyricOpen() === open) return
+    const file = lyricOpenFile(), temp = file + '.tmp'
+    try {
+      fs.writeFileSync(temp, JSON.stringify({ open }), 'utf8')
+      fs.renameSync(temp, file)
+      desktopLyricOpenPreference = open
+    } catch (err) { console.warn('[rika] desktop lyric preference write failed:', err.message) }
+  }
+  const isLyricMain = event => !!win && !win.isDestroyed() && event.sender === win.webContents
+  ipcMain.handle('lyric:restore-open', event => isLyricMain(event) && readDesktopLyricOpen())
+  ipcMain.on('lyric:open', (event, width) => {
+    if (!serverInfo || shuttingDown || !isLyricMain(event)) return
     if (dlWin && !dlWin.isDestroyed()) {
+      rememberDesktopLyricOpen(true)
       dlWin.show()
       return
     }
     let wa = screen.getPrimaryDisplay().workArea
-    let lx = wa.x + (wa.width - 680) / 2
+    const preferredWidth = Number.isFinite(width) ? Math.max(420, Math.min(1800, Math.round(width))) : 680
+    let lx = wa.x + (wa.width - Math.min(wa.width, preferredWidth)) / 2
     let ly = wa.y + wa.height - 136 - 42
     const posFile = path.join(app.getPath('userData'), 'desktop-lyric-pos.json')
     try {
@@ -591,7 +613,7 @@ function registerIpc() {
       }
     } catch (err) {}
     dlWin = new BrowserWindow({
-      ...fitLyricBounds({ x: lx, y: ly, width: 680, height: 136 }, wa),
+      ...fitLyricBounds({ x: lx, y: ly, width: preferredWidth, height: 136 }, wa),
       frame: false,
       transparent: true,
       backgroundColor: '#00000000',
@@ -614,6 +636,7 @@ function registerIpc() {
         spellcheck: false
       }
     })
+    rememberDesktopLyricOpen(true)
     blockTabTraversal(dlWin.webContents)
     dlWin.setAlwaysOnTop(true, 'screen-saver')
     dlWin.once('ready-to-show', () => {
@@ -648,11 +671,17 @@ function registerIpc() {
     dlWin.on('closed', () => {
       clearInterval(hoverTimer)
       clearTimeout(posTimer)
+      if (dlWin !== lyricWindow) return
       dlWin = null
-      if (win && !win.isDestroyed()) win.webContents.send('lyric:closed')
+      if (!shuttingDown && win && !win.isDestroyed()) {
+        rememberDesktopLyricOpen(false)
+        win.webContents.send('lyric:closed')
+      }
     })
   })
-  ipcMain.on('lyric:close', () => {
+  ipcMain.on('lyric:close', event => {
+    if (shuttingDown || !(isLyricMain(event) || (dlWin && !dlWin.isDestroyed() && event.sender === dlWin.webContents))) return
+    rememberDesktopLyricOpen(false)
     if (dlWin && !dlWin.isDestroyed()) dlWin.close()
   })
   ipcMain.on('lyric:ignore-mouse', (event, ignore) => {

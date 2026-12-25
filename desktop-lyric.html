@@ -127,7 +127,7 @@
 
   const layout = window.RikaDesktopLyricFit
   layout.installInk(document)
-  let locked = false, showTranslation = true, size = 23
+  let locked = false, showTranslation = true, size = 23, subSize = 23
   if (api && api.onHover) api.onHover((inside) => wrap.classList.toggle('is-hovered', !!inside))
 
   const SVG_LOCKED = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.4-2"/></svg>'
@@ -148,10 +148,12 @@
     wrap.style.setProperty('--dl-unplayed', hex(cfg.unplayedColor, '#ffffff'))
     layout.inkStroke(stage, cfg.stroke)
     size = layout.size(cfg.fontSize)
+    subSize = layout.size(typeof cfg.subFontSize === "number" && Number.isFinite(cfg.subFontSize) ? cfg.subFontSize : size)
+    preferredWidth = layout.width(cfg.frameWidth)
     stage.style.opacity = String(layout.opacity(cfg.opacity) / 100)
     for (const el of [base,fill,sub]) {
       el.style.fontFamily = cfg.fontFamily || 'system-ui, "Microsoft YaHei", sans-serif'
-      el.style.fontWeight = cfg.bold ? '700' : '400'
+      el.style.fontWeight = layout.fontWeight(cfg)
       el.style.textAlign = cfg.align || 'left'
     }
     showTranslation = cfg.lines === 'double'
@@ -181,21 +183,19 @@
     else window.close()
   })
 
-  let requestedHeight = 0, preferredWidth = 680, lastWidth = 0
+  let requestedHeight = 0, requestedWidth = 0, preferredWidth = 680, lastWidth = 0
   function fitLyrics(force = false) {
-    const result = layout.fit(stage, base, sub, size, force)
+    const result = layout.fit(stage, base, sub, size, force, subSize)
     if (!result || !api?.resize) return
-    const wants = Math.min(1080, Math.ceil((result.desired + 68) / 80) * 80)
-    const wider = wants > preferredWidth
-    if (wider) preferredWidth = wants
-    const frame = getComputedStyle(wrap)
+     const frame = getComputedStyle(wrap)
     const frameY = ['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth']
       .reduce((n,key) => n + (parseFloat(frame[key]) || 0), 0)
     const gap = sub.hidden ? 0 : (parseFloat(getComputedStyle(stage).rowGap) || 0)
     const rows = mainBox.getBoundingClientRect().height + (sub.hidden ? 0 : sub.getBoundingClientRect().height)
     const height = Math.max(96, Math.ceil(frameY + gap + rows) + 2)
-    if (wider || height !== requestedHeight) {
+    if (height !== requestedHeight || preferredWidth !== requestedWidth) {
       requestedHeight = height
+      requestedWidth = preferredWidth
       api.resize(preferredWidth, height)
     }
   }
@@ -225,6 +225,7 @@
         }
         sub.hidden = !showTranslation || !sub.textContent
         if (layoutChanged) fitLyrics(!!d.cfg)
+        layout.scroll(stage,base,fill,sub,d.scroll)
       }
     })
     ch.postMessage({ type: 'hello' })

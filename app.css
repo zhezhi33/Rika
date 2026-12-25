@@ -1211,12 +1211,20 @@
   .lyrics-full.is-amllfull .lf-inner { display: none; }
   /* Keep a lightweight album tint behind AMLL while its live canvas is paused. */
   html[data-amll-bg="amll"] .lyrics-full.is-amllfull .lf-surface {
-    /* The same album-tinted base remains under the live renderer in both themes. */
-    background: radial-gradient(ellipse at 32% 38%, oklch(34% .095 var(--lyric-entry-hue, 250)), oklch(18% .025 var(--lyric-entry-hue, 250)) 83%);
+    /* Never expose an arbitrary track-ID hue between the sleeping CSS
+       background and an opaque, newly allocated GPU canvas. */
+    background: #141414;
   }
   html[data-amll-bg="amll"] .lyrics-full :is(#lfAmll, #amll-full-player) { background: transparent !important; }
-  html[data-amll-bg="amll"] #lfAmll canvas { opacity: .82; transition: opacity 240ms ease 35ms; }
-  html[data-amll-bg="amll"] .lyrics-full:is([data-lyric-entering], [data-lyric-exiting]) #lfAmll canvas { opacity: 0 !important; transition-delay: 0ms; }
+  html[data-amll-bg="amll"] #lfAmll[data-rika-bg-state="sleep"] #amll-full-player div[style*="z-index: -1"][style*="background:"] {
+    background: transparent !important;
+  }
+  html[data-amll-bg="amll"] #lfAmll canvas { opacity: .82; transition: opacity 240ms ease; }
+  html[data-amll-bg="amll"] #lfAmll canvas[data-rika-bg-pending] {
+    opacity: 0 !important; transition: none !important;
+  }
+  html[data-amll-bg="amll"] .lyrics-full[data-lyric-entering] #lfAmll canvas { opacity: 0 !important; transition-delay: 0ms; }
+  html[data-amll-bg="amll"] .lyrics-full[data-lyric-exiting] #lfAmll canvas { opacity: 0 !important; transition: opacity 180ms ease-out; }
   .lyrics-full :is(#lyCover, #lfAmll .Q2PpKa_cover) { border-radius: var(--rika-content-join-radius, 9px); overflow: hidden; }
   #lfAmll .Q2PpKa_coverInner { border-radius: inherit; }
   @media (prefers-reduced-motion: reduce) {
@@ -1634,7 +1642,6 @@
   }
   .qpanel-row:hover { background: var(--color-surface-3); }
   .qpanel-row.is-current { background: var(--color-surface-3); }
-  .qpanel-row.is-current .qpanel-name { color: var(--color-primary); }
   /* 专辑封面 */
   .qpanel-art {
     position: relative;
@@ -5031,7 +5038,8 @@ html[data-sidebar-motion]:not([data-sidebar-resizing]) {
 }
 /* During rail motion, only reflow visible song rows. Keep each offscreen
    row in the same position and restore its normal rendering when settled. */
-html:is([data-sidebar-motion],[data-sidebar-resizing]) .main-scroll .tracks > .track:not(:focus-within) {
+html:is([data-sidebar-motion],[data-sidebar-resizing]) .main-scroll .tracks > .track:not(:focus-within),
+.main-scroll :is(#detailTracks,#downloadsTracks,#singerTracks,#mixTracks,#recentTracks,#localTracks,#likedTracks,#cloudTracks) > .track:not(:focus-within) {
   content-visibility:auto;
 }
 html:is([data-sidebar-motion],[data-sidebar-resizing]) .rika-glass-ambient::before {
@@ -5290,11 +5298,12 @@ html[data-layout="new"] .app > .body > .sidebar {
   --rika-compact-avatar: calc(var(--rika-compact-cover) + 5px);
   --rika-compact-brand-offset: calc((var(--rika-compact-effective-w) - 38px) / 2);
 }
-html[data-sidebar="compact"]:not([data-layout="new"]) .titlebar > .brand {
-  padding-inline-start: var(--rika-compact-brand-offset);
+/* Keep both brand endpoints fixed; moving rail interpolates their difference. */
+html:not([data-layout="new"]) .titlebar > .brand {
+  padding-inline-start: calc(12px * var(--rika-rail-open) + var(--rika-compact-brand-offset) * (1 - var(--rika-rail-open)));
 }
-html[data-sidebar="compact"][data-layout="new"] .sidebar .side-logo {
-  padding-inline-start: max(0px, calc(var(--rika-compact-brand-offset) - 10px));
+html[data-layout="new"] .sidebar .side-logo {
+  padding-inline-start: calc(2px * var(--rika-rail-open) + max(0px, calc(var(--rika-compact-brand-offset) - 10px)) * (1 - var(--rika-rail-open)));
 }
 html[data-sidebar="compact"] .sidebar :is(.nav-item, .mini-item, .side-user-row #accountBtn) {
   justify-content: flex-start;
@@ -5602,3 +5611,8 @@ html[data-layout="new"] #rikaProfilePlaylistGrid { padding-bottom:32px; }
 @container (max-width:420px) {
   #setAccountsCard .account-v2-profile {block-size:86px}
 }
+
+/* Playback metadata: idle ellipsis stays unchanged; move only the text on hover. */
+.now-title .now-marquee-text, .now-artist .now-marquee-text { white-space: nowrap; }
+.now-title.now-marquee-active, .now-artist.now-marquee-active { text-overflow: clip; text-align: left; }
+.now-marquee-active > .now-marquee-text { display: inline-block; width: max-content; max-width: none; white-space: nowrap; }

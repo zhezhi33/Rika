@@ -7,6 +7,8 @@
     const load=el('LoadContacts'), search=el('Search'), list=el('ContactList'), body=el('ContactBody'), notice=el('ListNotice')
     const link=el('Invite'), copy=el('Copy'), status=el('ContactStatus'), checkOfficial=el('CheckOfficial')
     const headingState=new WeakMap()
+    const write=(node,key,value)=>{if(node[key]!==value)node[key]=value}
+    const text=(node,value)=>write(node,'textContent',value)
     const defaultHint=link.placeholder, openShared=el('OpenShared'), shareHint=el('ShareHint')
     const preview=el('Draft'), who=el('DraftRecipient'), message=el('DraftText'), send=el('Send'), cancel=el('CancelDraft')
     const choice=el('Choice'), choiceWho=el('ChoiceRecipient'), choiceBack=el('BackChoice'), privateChoice=el('PrivateChoice')
@@ -34,7 +36,7 @@
       inbox_unavailable:'暂时查不到网易云邀请。请稍后重试，或在网易云查看。',
       rate_limited:'请稍等几秒再检查网易云邀请。',
     }
-    function say(text){ status.textContent=text||'';status.hidden=!text }
+    function say(value){ text(status,value||'');write(status,'hidden',!value) }
     const failure=(result,fallback)=>say(labels[result?.reason]||labels[fallback]||labels.unavailable)
     const canonical=raw=>{
       const data=typeof raw==='string'?w.RikaNetEaseInvite?.parseInvite(raw.trim()):null
@@ -62,38 +64,37 @@
       const api=w.RikaNetEaseInvite, native=w.rikaRooms, uri=canonical(link.value)
       shownSong=publicCurrent()
       if(own&&own.song!==shownSong)own=null
-      link.placeholder=own?.uri||defaultHint
+      write(link,'placeholder',own?.uri||defaultHint)
       const busy=pending||changingAccount
-      load.disabled=busy||signingOut||!native?.loadNetEaseContacts
-      load.textContent=requested?'刷新名单':'读取互相关注'
-      link.readOnly=pending||!!draft||!!selectedFriend
-      copy.disabled=busy||!!draft||!!selectedFriend||(!uri&&(!api?.createInvite||!native?.createNetEaseInvite||signingOut||!!link.value.trim()))
-      copy.title=uri?'复制邀请链接':'复制当前网易云歌曲的一起听邀请链接'
-      if(openShared){openShared.hidden=!uri||!!draft||!!selectedFriend;openShared.disabled=busy}
-      if(shareHint)shareHint.hidden=!uri||!!draft||!!selectedFriend
-      send.disabled=busy||stale||!draft||!native?.sendNetEaseMessage
-      cancel.disabled=pending
+      write(load,'disabled',busy||signingOut||!native?.loadNetEaseContacts)
+      write(load,'textContent',requested?'刷新名单':'读取互相关注')
+      write(link,'readOnly',pending||!!draft||!!selectedFriend)
+      write(copy,'disabled',busy||!!draft||!!selectedFriend||(!uri&&(!api?.createInvite||!native?.createNetEaseInvite||signingOut||!!link.value.trim())))
+      write(copy,'title',uri?'复制邀请链接':'复制当前网易云歌曲的一起听邀请链接')
+      if(openShared){write(openShared,'hidden',!uri||!!draft||!!selectedFriend);write(openShared,'disabled',busy)}
+      if(shareHint)write(shareHint,'hidden',!uri||!!draft||!!selectedFriend)
+      write(send,'disabled',busy||stale||!draft||!native?.sendNetEaseMessage)
+      write(cancel,'disabled',pending)
       if(checkOfficial){
-        checkOfficial.hidden=!native?.checkNetEaseOfficialInvite||!!uri||!!draft||!!selectedFriend
-        checkOfficial.disabled=busy||signingOut
+        write(checkOfficial,'hidden',!native?.checkNetEaseOfficialInvite||!!uri||!!draft||!!selectedFriend)
+        write(checkOfficial,'disabled',busy||signingOut)
       }
-      preview.hidden=!draft;choice.hidden=!selectedFriend||!!draft;body.hidden=!!draft||!!selectedFriend
+      write(preview,'hidden',!draft);write(choice,'hidden',!selectedFriend||!!draft);write(body,'hidden',!!draft||!!selectedFriend)
       renderRecipient(choiceWho,selectedFriend,'邀请')
-      privateChoice.disabled=busy||stale||!native?.previewNetEaseMessage
+      write(privateChoice,'disabled',busy||stale||!native?.previewNetEaseMessage)
+      const invitation=uri||(!link.value.trim()?own?.uri:'')
       for(const [id,b] of rowButtons){
-        const invitation=uri||(!link.value.trim()?own?.uri:'')
         const blocked=!!invitation&&attempted.has(key(id,invitation))
-        b.disabled=busy||stale||blocked||!api?.prepareMessage||!native?.previewNetEaseMessage
-        b.textContent=blocked?'已处理':'邀请'
+        write(b,'disabled',busy||stale||blocked||!api?.prepareMessage||!native?.previewNetEaseMessage)
+        write(b,'textContent',blocked?'已处理':'邀请')
       }
       renderRecipient(who,draft?.friend,'发给')
-      message.textContent=draft?.text||''
+      text(message,draft?.text||'')
     }
     function repaint(){
       const query=search.value.trim().normalize('NFKC').toLocaleLowerCase()
       const matches=contacts.filter(x=>!query||x.name.normalize('NFKC').toLocaleLowerCase().includes(query))
       rowButtons=new Map()
-      list.replaceChildren()
       const frag=document.createDocumentFragment()
       for(const friend of matches){
         const row=document.createElement('li');row.className='netease-contact-row'
@@ -108,9 +109,10 @@
         rowButtons.set(friend.id,button)
         row.append(avatar,name,button);frag.append(row)
       }
-      list.append(frag);list.hidden=!matches.length
-      notice.textContent=query&&contacts.length&&!matches.length?'没有匹配的昵称。':accountNotice||(!w.rikaRooms?.loadNetEaseContacts?labels.unavailable:'只能邀请网易云互相关注的人，无需交换好友码。')
+      // Complete labels and button state while rows are detached. The glass observer sees one insertion, not hundreds of row edits.
       render()
+      list.replaceChildren(frag);write(list,'hidden',!matches.length)
+      notice.textContent=query&&contacts.length&&!matches.length?'没有匹配的昵称。':accountNotice||(!w.rikaRooms?.loadNetEaseContacts?labels.unavailable:'只能邀请网易云互相关注的人，无需交换好友码。')
     }
     function clearDraft(restore=false){
       const target=draft?.friend.id||selectedFriend?.id
@@ -233,7 +235,7 @@
     cancel.addEventListener('click',()=>{clearDraft(true);say('未发送私信。')})
     load.addEventListener('click',()=>{ if(!load.disabled)readContacts(true) })
     function readContacts(force){
-      requested=true;w.clearTimeout(expiryTimer);clearDraft()
+      requested=true;w.clearTimeout(expiryTimer);draft=null;selectedFriend=null
       void operation('正在读取互相关注…',()=>w.RikaNetEaseInvite.loadContacts(force),r=>{
         const id=String(r.account?.id||'')
         if(accountId&&accountId!==id){attempted.clear();reset();requested=true}

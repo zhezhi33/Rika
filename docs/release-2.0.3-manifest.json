@@ -1,0 +1,283 @@
+{
+  "version": "2.0.3",
+  "asarSha256": "13da28d578650ce43a9df3e224bbd07a32691e50f78c9448c31f60301f5d3f2a",
+  "runtimeExeSha256": "94e98e61c400c4766fee85289e2b4aec3c09e92cf7399af64ac04098da7022e9",
+  "installerSha256": "6c9d9704a27aa021a47b424ace0fcbb5331b70796e9b8fd2fde688dd6242dfc8",
+  "portableZipSha256": "a1bd342d1e61bd787ecc31af8f5dadd43c8c569d2b049470ec700f6208032d94",
+  "runtimeSourceFiles": [
+    {
+      "path": "app.css",
+      "sha256": "df4daa7a19b31d7baec0f276beeafec4009c25f041c5f18a7fc6f4818ddab42e"
+    },
+    {
+      "path": "brand/rika-brand/rika-icon.svg",
+      "sha256": "aa3aa614a483be83193543206265281c86b26510eae5902e57bc3e8ff5c93a49"
+    },
+    {
+      "path": "brand/rika-brand/rika-signature-animated.svg",
+      "sha256": "3eebb5aaaf066788a2c1390d6456cebfd681d2f41930a3662a078b2f02069c86"
+    },
+    {
+      "path": "brand/rika-brand/rika-signature-preview.html",
+      "sha256": "f6a412fd896a271d8863f11ba7dc58768f527c59f3604c698f8be18b2f8138b1"
+    },
+    {
+      "path": "brand/rika-brand/rika-signature.svg",
+      "sha256": "a69f25f885b4c9d45c46fc9739539e4cebd5f38e60db4c42cf896e6ecc45d6d6"
+    },
+    {
+      "path": "brand/rika-brand/rika-splash-animation.html",
+      "sha256": "2e08a98953579566e8e7a820f5683faa03a6b7d72f1b651000aaac3289762972"
+    },
+    {
+      "path": "cloud.html",
+      "sha256": "66f2edb41998ce1777a61c8dd4676a0b41a1ae3a2a635aff5585079289ad45a0"
+    },
+    {
+      "path": "desktop-lyric.html",
+      "sha256": "0f0f103350ba08aeec7cfc8d099f73524529bf842876416b5dc8583ad1ddbd4b"
+    },
+    {
+      "path": "electron/desktop-color-picker.js",
+      "sha256": "0a4664dff5d3a21ea09ad7cf4f21d3d25efd63d5613edaa694dfd0424e4996ea"
+    },
+    {
+      "path": "electron/download-receipts.js",
+      "sha256": "77398a0ac21eb589b51590a55071dd6e94de0a195405bc163658f8f8bb7c48f2"
+    },
+    {
+      "path": "electron/downloads.js",
+      "sha256": "5ba07d3362dc3d250d9068c8f09d33d67eae6fc7d2eac60edcf769799ab3daf4"
+    },
+    {
+      "path": "electron/lyric-window-layout.js",
+      "sha256": "0a75b08d24b661f2ef6b14e5055ab2ab0c0b283b09f24af1131651d6f87d1a28"
+    },
+    {
+      "path": "electron/main.js",
+      "sha256": "300591b899506ab8004e918b6a290d14fbad963ff534a977a3f17d03ccd335ec"
+    },
+    {
+      "path": "electron/netease-chat-text.cjs",
+      "sha256": "0d509cbf20a13c22084fe1c2c03eed298bf0d4616c7e5157c9305d3dd7415ddf"
+    },
+    {
+      "path": "electron/netease-official-invite.cjs",
+      "sha256": "8e02b937e5d5d48f3115d7af0223d3cb011d87aee05150fd5421581cde606e4c"
+    },
+    {
+      "path": "electron/netease-room-handoff.cjs",
+      "sha256": "9bb28d49782f43c6e57bcb251fe8869f112c5e8ba767c6701137d31cef5f9f29"
+    },
+    {
+      "path": "electron/netease-social.cjs",
+      "sha256": "cc73c62e77eabecd410154789fd17ed379fcc758e76f4b53e67f346be62da4c4"
+    },
+    {
+      "path": "electron/origin.js",
+      "sha256": "e5916278eec345ae92224d61aa1d6419df42d488a02b152f464c1782a114d9c3"
+    },
+    {
+      "path": "electron/playback-cache.js",
+      "sha256": "18072d798af6ef0d270e52bba5f27e62a5d635b56b05ec49e885e0dc76da0ffb"
+    },
+    {
+      "path": "electron/player-input.js",
+      "sha256": "858b0a1c2a3dcc1dbb3b4110f35b97ad16b3469289cd14f904a7a62c695f5163"
+    },
+    {
+      "path": "electron/player-presentation.js",
+      "sha256": "177e5698468b8b2f71619cdc9e96a303877203fde3f53fbf0158ffdbf7613a03"
+    },
+    {
+      "path": "electron/preload.js",
+      "sha256": "4651a0918eb6fdc4b012217ed0d92e75a559d18a356bdc8035c8b6eeb669f89c"
+    },
+    {
+      "path": "electron/qq-inbox.cjs",
+      "sha256": "e588ca8fdb22cefc2ada46c6274579c31378d3179bf980e27533e6aab4c86f9b"
+    },
+    {
+      "path": "electron/rika-tray.ico",
+      "sha256": "9d24a2170c234a9d2eaaf8ac1e7f5fe3c91a02e521ae002e50a171ae3da5905f"
+    },
+    {
+      "path": "electron/room-lan.cjs",
+      "sha256": "4cb99ca31e1363b739cd7c4770344e8fbd1ba039bf6f1a2d0a1f46805d5a7de5"
+    },
+    {
+      "path": "electron/room-tunnel.cjs",
+      "sha256": "785c2c529cd35cacca52b14beebcc919692a03ce81c3eea817889efbf3cf226d"
+    },
+    {
+      "path": "electron/rooms-relay.cjs",
+      "sha256": "4e8d5dbba444dbd01e14ca8dbfa46a2baf0c09fcc08b053e06742e00bdde3210"
+    },
+    {
+      "path": "electron/shortcut-registry.js",
+      "sha256": "d4d362f429a785876997b14ee13f2a24dae3ff3b60ad911b2c6936abc1ee223f"
+    },
+    {
+      "path": "electron/software-invite.cjs",
+      "sha256": "17599a4a370cd343749b75e6700937a20aca2ab3b3d3faffb0cc9a808b0879d4"
+    },
+    {
+      "path": "electron/splash-distribution.js",
+      "sha256": "a11b41da77e4b0d6e0bcc0654f1283c55c476e47817485c1833594196770eecd"
+    },
+    {
+      "path": "mini.html",
+      "sha256": "245441c07235d415ec539058f1ec2047bdee4450d1857f07d1dbad7ff811ee2d"
+    },
+    {
+      "path": "server.js",
+      "sha256": "3b48736a02c127392dee59cce513b490d33dbd4704419985764b16669a0a1da3"
+    },
+    {
+      "path": "steam-presence.js",
+      "sha256": "de62bd8eed7488514c569bb5e86b099134a357c30dca7683442f88c3ee3c5d79"
+    },
+    {
+      "path": "THIRD-PARTY-LICENSES.txt",
+      "sha256": "1a8894f990120dd0ecedeb0bf6484d03d9a654820cad158dc845035861b5655b"
+    },
+    {
+      "path": "tokens.css",
+      "sha256": "ffdbba1fd9e01441a8d8fef963a15343efff6e7e7e3ddf0a5df0bf69b51a2ad0"
+    },
+    {
+      "path": "vendor/account-inbox.js",
+      "sha256": "1791cd77afec5bdbad05452b06418261e8ac10a9d233b67e1d4f7609e46e1969"
+    },
+    {
+      "path": "vendor/ambient-frame-clock.js",
+      "sha256": "e47dbca3752441b444fab4327122b4ada7513cb46ddbb22fc7de23ee66d4b2db"
+    },
+    {
+      "path": "vendor/amll/amll-bundle.js",
+      "sha256": "8daec602d59325b2890ede7a485d3174811143ee03cf654df328611e03efacd4"
+    },
+    {
+      "path": "vendor/amll/amll-core.mjs",
+      "sha256": "fd3dd4a8ba727b7cbb860b0e0879683f18c74cf0116297d3b8239fcac6e6af5c"
+    },
+    {
+      "path": "vendor/amll/amll-style.css",
+      "sha256": "a01167def0964c0f903463ee852b5612b7e54885aaaa8ec1ab145513e502bde4"
+    },
+    {
+      "path": "vendor/amll/LICENSE",
+      "sha256": "67432cfd365e739b78deb5c723c9d4500eacc632e2a8207c5128ec6d6d4ff7df"
+    },
+    {
+      "path": "vendor/amll/VERSION.json",
+      "sha256": "d3b8d441a8bdc5694a2c9490e2b22d14130c0f4372b0a1f146f8188dd5fedcde"
+    },
+    {
+      "path": "vendor/amll-full/amll-full.css",
+      "sha256": "cbad7ee54ce8b5e12780f3cad272827fcfdb4cfff23ecdf2b910244176f8f287"
+    },
+    {
+      "path": "vendor/amll-full/amll-full.js",
+      "sha256": "66f49fb0e788aa0dd0b116ecca4032dd3cb67dcd69fb859923fe48e61b9f25df"
+    },
+    {
+      "path": "vendor/daily-clock-wave.js",
+      "sha256": "b25604cda813ec852ed234dc965da38c5b000bf2b2d21c929410e283f87fea01"
+    },
+    {
+      "path": "vendor/daily-sky-model.js",
+      "sha256": "5848d3993d3cd4f8ca7a684444d8c162b83a52322b036ad157bf96f12522b489"
+    },
+    {
+      "path": "vendor/daily-sky-zones.js",
+      "sha256": "2388b61ff5ffe9e85880efbcce7b53671aa279654fabc8a0954372644bb73d7c"
+    },
+    {
+      "path": "vendor/daily-sky.css",
+      "sha256": "d4a0e27ff4d2aac7497eca1f45e1647fa67e8c1e9f5973b3a9fefcfb575950e9"
+    },
+    {
+      "path": "vendor/daily-sky.js",
+      "sha256": "45f1a8c043babb90809bc4c35dfdf6252001bab07cc75c1d4873fb257f541cad"
+    },
+    {
+      "path": "vendor/desktop-lyric-fit.js",
+      "sha256": "5c785a0ec73029f6ee310de041129cf3c5a1de5d24833bcd7f11e0af32e65cf0"
+    },
+    {
+      "path": "vendor/fonts/InterVariable.woff2",
+      "sha256": "8af7bd5b545567adffb3dfceb5bedb353a522d7bf1b3a2b8af7b6064156babc0"
+    },
+    {
+      "path": "vendor/fonts/MiSansVF.ttf",
+      "sha256": "0ddef90648998900175cfdca9a6f087a2544c182f130b0ad4f7e94a03a115e79"
+    },
+    {
+      "path": "vendor/liquid-glass/liquid-glass.js",
+      "sha256": "1359c7dbf21707ee031cfe66bf6af5c0cac466c39c7a946d12f02ce6b3ba849d"
+    },
+    {
+      "path": "vendor/netease-contact-popup.js",
+      "sha256": "16d6db271778810853fba8bd0c32c430f2a86b7f7163a3a0136c036ae89ed2d2"
+    },
+    {
+      "path": "vendor/netease-room-invite.js",
+      "sha256": "d0e77893f3ace8c193ded47411d74496757ad1daf72a69ae498f5b6ca7753961"
+    },
+    {
+      "path": "vendor/playback-cache-settings.js",
+      "sha256": "9232a3e4288dda4ac8f5def8c09affa78baef99394b6c907fc761e25cde57925"
+    },
+    {
+      "path": "vendor/player-presentation.js",
+      "sha256": "bbaf8f1a2b52e377610cb8c493579bf5cafe633ab95a2e34a4dd54127c8dc134"
+    },
+    {
+      "path": "vendor/profile-social.js",
+      "sha256": "07993ffc611e5cb57944df48a1901148c3c9f1ee5c4c827fcd8184ac3accb827"
+    },
+    {
+      "path": "vendor/rika-weather-scene.js",
+      "sha256": "0075d7cdd3f83d9537e6b488b0b54654efd34115f9f96bb15c3a98200647724c"
+    },
+    {
+      "path": "vendor/room-invite-link.js",
+      "sha256": "b976b8533d57a9a1787c257f121c29edc32ab5c021c9439e59492ec6610458ab"
+    },
+    {
+      "path": "vendor/room-presence.js",
+      "sha256": "3366a1613d84e9fea930114b1c3f7c69df8f29242e849d7d4b1c04afd1c5caa9"
+    },
+    {
+      "path": "vendor/rooms-client.js",
+      "sha256": "92224a3b9289d0af35265b46aff8e94049360656f59003fca756e46619a90108"
+    },
+    {
+      "path": "vendor/settings-glass-select.js",
+      "sha256": "a59fb3a3155cd17a0f01cd3b3ed0f0dd1beaca64864fae776d231cf9b45b3cf0"
+    },
+    {
+      "path": "vendor/settings-sort.js",
+      "sha256": "fa85a3029eeba92d91b4b39ae149ac452aba4f2052af64a3694449d689d4cedb"
+    },
+    {
+      "path": "vendor/software-invite-ui.js",
+      "sha256": "f5c69d3f5dc4ad18387c684cae5675d56e0d1822532a31cff00ed1a25a9147b0"
+    },
+    {
+      "path": "vendor/title-palette.js",
+      "sha256": "64a913f7250f7b2d251fe0c92d907a79f1eed4d8428309e1ca3eed34f8fa14d8"
+    },
+    {
+      "path": "vendor/together-popup.js",
+      "sha256": "fbdfef4b4f12f1cde2c7e92978abc5a1be0055f04d1aa95fec2f28a15ac7119f"
+    }
+  ],
+  "packageManifest": {
+    "source": "package.json",
+    "packaged": "app.asar/package.json",
+    "note": "Electron builder omits build scripts, dev dependencies, and build configuration; all runtime keys match."
+  },
+  "builtVendorNote": "Exact shipped bundles included. AMLL bridge/core source patch and build hook included; liquid-glass bundle patch script checks exact prior and current SHA256."
+}

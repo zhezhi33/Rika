@@ -86,6 +86,16 @@ class ScaledPixiBackground extends PixiRenderer {
     this.albumImages = new WeakSet();
     this.albumLoad = null;
     this.disposed = false;
+    this.resizePending = null;
+    this.resizeTimer = 0;
+    this.lastResizeAt = 0;
+    this.canvas.dataset.rikaBgPending = "";
+    this.onContextLost = () => { this.canvas.dataset.rikaBgPending = ""; };
+    this.onContextRestored = () => {
+      if (!this.disposed && this.curContainer) this.presentFirstFrame();
+    };
+    canvas.addEventListener("webglcontextlost", this.onContextLost);
+    canvas.addEventListener("webglcontextrestored", this.onContextRestored);
   }
 
 
@@ -96,7 +106,13 @@ class ScaledPixiBackground extends PixiRenderer {
   // the real cover, CSS backgrounds, or another player/renderer.
   async setAlbum(album, isVideo = false) {
     if (this.disposed || !album) return;
-    if (typeof album !== "string" || isVideo) return super.setAlbum(album, isVideo);
+    if (typeof album !== "string" || isVideo) {
+      const previous = this.curContainer;
+      await super.setAlbum(album, isVideo);
+      if (!this.disposed && this.curContainer && this.curContainer !== previous &&
+          this.canvas.hasAttribute("data-rika-bg-pending")) this.presentFirstFrame();
+      return;
+    }
     if (!album.trim()) return;
     this.albumLoad?.abort();
     const request = new AbortController();
@@ -130,6 +146,12 @@ class ScaledPixiBackground extends PixiRenderer {
       if (!ready || this.disposed || request.signal.aborted) return;
       // Keep the original Pixi sprite arrangement and cross-fades.
       await super.setAlbum(img, false);
+      // The first Pixi container starts fully transparent over an opaque black
+      // framebuffer. Publish only after real, current artwork has been drawn;
+      // subsequent albums still use AMLL's original cross-fade.
+      if (!this.disposed && !request.signal.aborted &&
+          this.curContainer?.children?.[0]?.texture?.baseTexture?.resource?.source === img &&
+          this.canvas.hasAttribute("data-rika-bg-pending")) this.presentFirstFrame();
     } catch (err) {
       if (!this.disposed && !request.signal.aborted) console.warn("[amll] background artwork unavailable", err);
     } finally {
@@ -158,6 +180,10 @@ class ScaledPixiBackground extends PixiRenderer {
     if (this.disposed) return;
     this.disposed = true;
     this.albumLoad?.abort();
+    clearTimeout(this.resizeTimer);
+    this.resizePending = null;
+    this.canvas.removeEventListener("webglcontextlost", this.onContextLost);
+    this.canvas.removeEventListener("webglcontextrestored", this.onContextRestored);
     const stage = this.app.stage;
     this.app.ticker.stop();
     const textures = new Set();
@@ -175,14 +201,74 @@ class ScaledPixiBackground extends PixiRenderer {
     super.dispose();
   }
 
+  // The CSS box can stretch the most recent complete frame while the
+  // window is being dragged, instead of reallocating GL targets on each event.
   onResize(width, height) {
-    if (!(width > 0 && height > 0) || !this.app?.renderer) return;
+    if (this.disposed || !(width > 0 && height > 0) || !this.app?.renderer) return;
     const dpr = window.devicePixelRatio || 1;
     const w = Math.max(1, Math.round(width / dpr));
     const h = Math.max(1, Math.round(height / dpr));
+    this.resizePending = [w, h];
+    if (this.resizeTimer) return;
+    const delay = Math.max(0, 90 - (performance.now() - this.lastResizeAt));
+    this.resizeTimer = setTimeout(() => {
+      this.resizeTimer = 0;
+      this.flushResize();
+    }, delay);
+  }
+  setRenderScale(scale) {
+    // Upstream additionally rebuilt the filters even if the backing
+    // dimensions were unchanged. Keep one authoritative resize path.
+    this.currerntRenderScale = scale;
+    this.onResize(this.canvas.clientWidth * window.devicePixelRatio * scale,
+      this.canvas.clientHeight * window.devicePixelRatio * scale);
+  }
+  rebuildFilters() {
+    const min = Math.min(this.canvas.width, this.canvas.height);
+    const radius = (this.canvas.width + this.canvas.height) / 2;
+    const tier = Number(min > 768) + Number(min > 1536);
+    const filters = this.app?.stage?.filters;
+    if (filters?.length && this.rikaFilterTier === tier &&
+        "radius" in filters[filters.length - 1] && "radius" in filters[filters.length - 2]) {
+      // Only the two pinch radii depend on dimensions in this size tier.
+      // Retain their direction and all expensive blur/filter allocations.
+      filters[filters.length - 1].radius = radius;
+      filters[filters.length - 2].radius = radius;
+      return;
+    }
+    const oldCenters = filters?.slice(-2).map(f => f.center).map(c =>
+      c ? (Array.isArray(c) ? [...c] : [c.x, c.y]) : null);
+    super.rebuildFilters();
+    this.rikaFilterTier = tier;
+    // Threshold crossings add/remove blur passes, not randomize the image.
+    if (oldCenters?.length === 2 && oldCenters.every(Boolean)) {
+      this.app.stage.filters.slice(-2).forEach((f, i) => { f.center = oldCenters[i]; });
+    }
+  }
+  flushResize() {
+    if (this.disposed || !this.resizePending || !this.app?.renderer || this.app.renderer.gl?.isContextLost()) return;
+    const [w, h] = this.resizePending;
+    this.resizePending = null;
     if (this.canvas.width === w && this.canvas.height === h) return;
+    this.lastResizeAt = performance.now();
     this.app.renderer.resize(w, h);
     this.rebuildFilters();
+    // After changing the drawing buffer, draw before yielding to Chromium.
+    // A paused/static renderer must not expose a cleared framebuffer.
+    if (this.curContainer) {
+      this.onTick(0);
+      this.app.render();
+    }
+  }
+  presentFirstFrame() {
+    if (this.disposed || !this.curContainer || this.app?.renderer?.gl?.isContextLost()) return;
+    clearTimeout(this.resizeTimer);
+    this.resizeTimer = 0;
+    this.flushResize();
+    this.curContainer.alpha = 1;
+    this.onTick(0);
+    this.app.render();
+    delete this.canvas.dataset.rikaBgPending;
   }
 }
 const configuredBackground = store.get(lyricBackgroundRendererAtom);
@@ -302,6 +388,7 @@ store.set(onLyricLineClickAtom, emitter("lyricClick"));
 /* ---------- 挂载 ---------- */
 let reactRoot = null;
 let mounted = false;
+let mountHost = null;
 
 function App() {
   return React.createElement(PrebuiltLyricPlayer, {
@@ -317,6 +404,8 @@ window.__amllFull = {
   mount(el) {
     if (mounted || !el) return false;
     try {
+      mountHost = el;
+      el.dataset.rikaBgState = "sleep";
       reactRoot = createRoot(el);
       reactRoot.render(
         React.createElement(Provider, { store }, React.createElement(App)),
@@ -388,15 +477,25 @@ window.__amllFull = {
 
   // The lyric player needs its own frame loop in every visible mode. A
   // CSS or full-cover background is not a signal to disable the lyric text.
-  setLyricPresentation(open, useRenderer, fps) {
+  setLyricPresentation(open, useRenderer, fps, retainRenderer = false) {
     try {
+      const current = store.get(lyricBackgroundRendererAtom);
+      const active = (open && useRenderer) || (retainRenderer && current === lyricBackgroundActive);
+      const next = active ? lyricBackgroundActive : lyricBackgroundSleeping;
+      if (mountHost) mountHost.dataset.rikaBgState = active ?
+        (next.renderer === CSS_BACKGROUND_RENDERER_ID ? "css" : "live") : "sleep";
       store.set(isLyricPageOpenedAtom, !!open);
       store.set(lyricBackgroundFPSAtom, Math.max(1, Number(fps) || 1));
-      store.set(lyricBackgroundRendererAtom, open && useRenderer ? lyricBackgroundActive : lyricBackgroundSleeping);
+      if (current !== next) store.set(lyricBackgroundRendererAtom, next);
     } catch (err) {}
   },
 
   /** 读取全部 AMLL 原版配置 */
+  getConfigValue(key) {
+    const atom = CONFIG_ATOMS[key];
+    return atom ? store.get(atom) : undefined;
+  },
+
   getConfig() {
     const out = {};
     for (const k of Object.keys(CONFIG_ATOMS)) {

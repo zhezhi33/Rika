@@ -49,7 +49,8 @@ contextBridge.exposeInMainWorld('rikaDesktop', {
   toggleMini: (layout) => ipcRenderer.send('mini:toggle', layout),
   pushMiniState: (st) => ipcRenderer.send('mini:state', st),
   /* 桌面歌词独立置顶窗口 */
-  openDesktopLyric: () => ipcRenderer.send('lyric:open'),
+  getDesktopLyricOpenPreference: () => ipcRenderer.invoke('lyric:restore-open'),
+  openDesktopLyric: width => ipcRenderer.send('lyric:open', width),
   pickDesktopLyricColor: () => ipcRenderer.invoke('lyric:pick-desktop-color'),
   closeDesktopLyric: () => ipcRenderer.send('lyric:close'),
   onDesktopLyricClosed: (cb) => ipcRenderer.on('lyric:closed', safe(cb)),

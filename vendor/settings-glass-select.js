@@ -309,7 +309,9 @@
     if (!popup || popup.panel.contains(event.target) || popup.control.button.contains(event.target)) return
     dismiss({ instant: true })
   })
-  window.addEventListener('resize', () => { if (popup && !popup.closing) position(popup) })
+  const repositionPopup = () => { if (popup && !popup.closing) position(popup) }
+  window.addEventListener('resize', repositionPopup)
+  window.addEventListener('rika-sidebar-settled', repositionPopup)
   window.addEventListener('blur', () => dismiss({ instant: true }))
   window.addEventListener('scroll', (event) => {
     if (popup && !popup.closing && !popup.panel.contains(event.target)) dismiss({ instant: true })

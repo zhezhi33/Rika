@@ -2,7 +2,7 @@
 
 Rika 是支持本地音乐、网易云音乐和 QQ 音乐的 Windows 桌面播放器。
 
-[下载 Rika 2.0.2](https://github.com/zhezhi33/Rika/releases/tag/v2.0.2) · 提供安装版和免安装版
+[下载 Rika 2.0.3](https://github.com/zhezhi33/Rika/releases/tag/v2.0.3) · 提供安装版和免安装版
 
 ## 功能
 
@@ -18,7 +18,7 @@ Rika 是支持本地音乐、网易云音乐和 QQ 音乐的 Windows 桌面播�
 
 ## 关于仓库
 
-本仓库包含 Rika 应用源码、构建脚本和 Windows 发行包。当前源码基于已发布的 2.0.2，已排除登录信息、本机数据和构建产物。
+本仓库包含 Rika 应用源码、构建脚本和 Windows 发行包。当前源码基于已发布的 2.0.3，已排除登录信息、本机数据和构建产物。
 
 ## 开发与构建
 

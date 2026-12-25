@@ -4,32 +4,40 @@
   const line = value => String(value ?? '').replace(/[\n\r\u0085\u2028\u2029]+/g, ' ')
   const opacity = v => typeof v === 'number' && Number.isFinite(v) ? Math.round(Math.max(0, Math.min(100, v))) : 100
   const size = v => typeof v === 'number' && Number.isFinite(v) ? Math.round(Math.max(16, Math.min(52, v))) : 23
-  function fit(stage, main, sub, fs, invalidate = false) {
+  const width = v => typeof v === "number" && Number.isFinite(v) ? Math.round(Math.max(420, Math.min(1800, v))/10)*10 : 680
+  const weight = v => typeof v === "number" && Number.isFinite(v) ? Math.round(Math.max(700, Math.min(900, v))/100)*100 : 900
+  const fontWeight = cfg => cfg?.bold ? String(weight(cfg.boldWeight)) : "400"
+  function fit(stage, main, sub, fs, invalidate = false, subFs = fs) {
     const width = stage.clientWidth
     if (!width) return
     const text = main.textContent
     const trans = sub.hidden ? '' : sub.textContent
     const prev = cache.get(stage)
-    if (!invalidate && prev && prev.width === width && prev.text === text && prev.trans === trans && prev.fs === fs) return prev
+    if (!invalidate && prev && prev.width === width && prev.text === text && prev.trans === trans && prev.fs === fs && prev.subFs === subFs) return prev
     const available = Math.max(1, width - 20)
     stage.style.setProperty('--dl-fit-size', fs+'px')
+    sub.style.setProperty('--dl-fit-size', subFs+'px')
     const range = main.ownerDocument.createRange()
     const length = el => {
       range.selectNodeContents(el)
       return range.getBoundingClientRect().width
     }
-    const desired = Math.max(length(main), trans ? length(sub) : 0)
-    let chosen = fs
-    if (desired > available) {
-      chosen = Math.max(.25, Math.floor(fs * (available - .5) / desired * 100) / 100)
-      stage.style.setProperty('--dl-fit-size', chosen+'px')
-      // Hinting and uncommon font substitutions are not perfectly linear.
-      const measured = Math.max(length(main), trans ? length(sub) : 0)
-      if (measured > available) stage.style.setProperty('--dl-fit-size', Math.max(.25,chosen * (available-.5)/measured)+'px')
-    }
-    const value = {width,text,trans,fs,desired}
+    const mainWidth=length(main), transWidth=trans ? length(sub) : 0
+    const mainExcess=Math.max(0,mainWidth-available), transExcess=Math.max(0,transWidth-available)
+    main.classList.toggle('dl-overflow',mainExcess>0)
+    main.parentElement.querySelector('.dl-main-fill')?.classList.toggle('dl-overflow',mainExcess>0)
+    sub.classList.toggle('dl-overflow',transExcess>0)
+    const value = {width,text,trans,fs,subFs,desired:Math.max(mainWidth,transWidth),mainExcess,transExcess}
     cache.set(stage,value)
     return value
+  }
+  function scroll(stage,main,fill,sub,progress) {
+    const v=cache.get(stage)
+    if(!v) return
+    const f=Math.max(0,Math.min(1,((Number(progress)||0)-.12)/.83))
+    const mainX=(-v.mainExcess*f).toFixed(2), subX=(-v.transExcess*f).toFixed(2)
+    for(const el of [main,fill]) el.style.setProperty('--dl-scroll-x',mainX+'px')
+    sub.style.setProperty('--dl-scroll-x',subX+'px')
   }
 
   // Shared by the transparent native overlay, browser fallbacks and Settings preview.
@@ -45,7 +53,7 @@
   }
   :is(.dl-stage,.dl-preview-ink)[data-dl-stroke="none"] {
     --dl-edge-width: 0px;
-    --dl-edge-shadow: none;
+    --dl-edge-shadow: 0 1px 2px rgba(0,0,0,.8), 0 0 4px rgba(0,0,0,.58);
   }
   .dl-stage :is(.dl-line), .dl-preview-ink .dl-preview-ink-text {
     -webkit-text-stroke: var(--dl-edge-width) var(--dl-edge);
@@ -61,14 +69,14 @@
   .dl-stage .dl-main-box .dl-main-fill.dl-outline:not([hidden]) {
     display:block;
     color:transparent; -webkit-text-fill-color:transparent;
-    text-shadow:none;
+    text-shadow:var(--dl-edge-shadow);
   }
-  .dl-stage[data-dl-stroke="none"] .dl-main-box .dl-main-fill.dl-outline { visibility:hidden; }
+  .dl-stage .dl-line.dl-overflow { text-align:left !important; transform: translateX(var(--dl-scroll-x,0px)); }
   .dl-stage :is(.dl-word,.dl-edge-word) { padding:.16em .06em; margin-inline:-.06em; }
-  .dl-stage .dl-word { color:var(--dl-unplayed,#fff); }
-  .dl-stage .dl-word[data-dl-fill="played"] { color:var(--dl-played,#fcbfbf); }
-  .dl-stage .dl-word[data-dl-fill="partial"] {
-    background-image:linear-gradient(90deg,var(--dl-played,#fcbfbf) var(--dw),var(--dl-unplayed,#fff) var(--dw));
+  /* Use the same glyph rasterization for pending, partial and played words:
+     switching solid text to background-clipped text changes edge coverage. */
+  .dl-stage .dl-word {
+    background-image:linear-gradient(90deg,var(--dl-played,#fcbfbf) var(--dw,0%),var(--dl-unplayed,#fff) var(--dw,0%));
     background-clip:text; -webkit-background-clip:text;
     color:transparent; -webkit-text-fill-color:transparent;
   }
@@ -123,5 +131,5 @@
     }
     return changed
   }
-  w.RikaDesktopLyricFit = {line,opacity,size,fit,installInk,inkStroke,paintMain}
+  w.RikaDesktopLyricFit = {line,opacity,size,width,weight,fontWeight,fit,scroll,installInk,inkStroke,paintMain}
 })(window)

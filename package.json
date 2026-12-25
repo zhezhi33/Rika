@@ -1,16 +1,16 @@
 {
   "name": "rika-player",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "RIKA",
   "author": "RIKA",
   "license": "AGPL-3.0-only",
-  "homepage": "https://github.com/zhezhi33/Rika#readme",
+  "homepage": "https://github.com/zhezhi33/Rika-Player#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/zhezhi33/Rika.git"
+    "url": "git+https://github.com/zhezhi33/Rika-Player.git"
   },
   "bugs": {
-    "url": "https://github.com/zhezhi33/Rika/issues"
+    "url": "https://github.com/zhezhi33/Rika-Player/issues"
   },
   "keywords": [
     "music",

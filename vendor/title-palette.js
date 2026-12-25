@@ -364,7 +364,9 @@
     chosen.focus({preventScroll:true})
     chosen.click()
   })
-  window.addEventListener('resize', () => { if (!popup.hidden) place() }, {passive:true})
+  const repositionPalette = () => { if (!popup.hidden) place() }
+  window.addEventListener('resize', repositionPalette, {passive:true})
+  window.addEventListener('rika-sidebar-settled', repositionPalette, {passive:true})
   window.addEventListener('rika-presentation-change', () => {
     const visible = window.RikaPresentation?.isVisible?.() !== false
     if (visible === nativeVisible) return

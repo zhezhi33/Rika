@@ -73,7 +73,9 @@
     document.addEventListener('visibilitychange',clear,opts)
     window.addEventListener('rika-presentation-change',clear,opts)
     window.addEventListener('blur',clear,opts)
-    window.addEventListener('resize',()=>{if(active)request()},opts)
+    const repositionWave=()=>{if(active)request()}
+    window.addEventListener('resize',repositionWave,opts)
+    window.addEventListener('rika-sidebar-settled',repositionWave,opts)
     reduced.addEventListener('change',clear,opts)
     forced.addEventListener('change',clear,opts)
     const watcher=new MutationObserver(()=>{if(!available())clear()})
